@@ -16,7 +16,7 @@ const searchInput = document.querySelector("#task-search");
 const sortSelect = document.querySelector("#task-sort");
 const themeToggle = document.querySelector("#theme-toggle");
 const mascot = document.querySelector("#study-mascot");
-const mascotFrame = document.querySelector("#mascot-frame");
+const mascotStage = document.querySelector("#mascot-stage");
 const mascotFallback = document.querySelector("#mascot-fallback");
 const mascotMessage = document.querySelector("#mascot-message");
 const motivateButton = document.querySelector("#motivate-button");
@@ -377,8 +377,8 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
   window.clearTimeout(mascotResetTimeout);
   mascot.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
   mascot.classList.add(mood);
-  mascotFrame.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
-  mascotFrame.classList.add(mood);
+  mascotStage.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
+  mascotStage.classList.add(mood);
   mascotFallback.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
   mascotFallback.classList.add(mood);
   mascotMessage.textContent = message;
@@ -395,8 +395,8 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
 }
 
 function showMascotFallback() {
-  if (mascotFrame.classList.contains("has-fallback")) return;
-  mascotFrame.classList.add("has-fallback");
+  if (mascotStage.classList.contains("has-fallback")) return;
+  mascotStage.classList.add("has-fallback");
   mascot.hidden = true;
   mascotFallback.hidden = false;
 }
@@ -404,17 +404,17 @@ function showMascotFallback() {
 mascot.addEventListener("error", showMascotFallback, { once: true });
 
 function updateMascotImage() {
-  if (mascotFrame.classList.contains("has-fallback")) return;
+  if (mascotStage.classList.contains("has-fallback")) return;
   const nextSource = timerInterval || taskCompletionActive ? "zoro-study.png" : "zoro-sleep.png";
   if (mascot.getAttribute("src") === nextSource) return;
 
   const requestId = ++avatarRequestId;
   const preload = new Image();
   preload.onload = () => {
-    if (requestId !== avatarRequestId || mascotFrame.classList.contains("has-fallback")) return;
+    if (requestId !== avatarRequestId || mascotStage.classList.contains("has-fallback")) return;
     mascot.classList.add("is-switching");
     window.setTimeout(() => {
-      if (requestId !== avatarRequestId || mascotFrame.classList.contains("has-fallback")) return;
+      if (requestId !== avatarRequestId || mascotStage.classList.contains("has-fallback")) return;
       mascot.src = nextSource;
       window.requestAnimationFrame(() => mascot.classList.remove("is-switching"));
     }, 90);
