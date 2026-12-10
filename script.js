@@ -43,6 +43,11 @@ const upcomingDeadlines = document.querySelector("#upcoming-deadlines");
 const calendarPrevious = document.querySelector("#calendar-previous");
 const calendarNext = document.querySelector("#calendar-next");
 const closeSelectedDay = document.querySelector("#close-selected-day");
+const assignmentForm = document.querySelector("#assignment-form");
+const assignmentTitle = document.querySelector("#assignment-title");
+const assignmentType = document.querySelector("#assignment-type");
+const assignmentDate = document.querySelector("#assignment-date");
+const ASSIGNMENT_TYPES = ["assignment", "exam", "lab-record", "project"];
 
 let tasks = loadTasks();
 let calendarEvents = loadCalendarEvents();
@@ -233,7 +238,7 @@ function renderCalendar() {
       dots.setAttribute("aria-hidden", "true");
       if (tasksDue.length) {
         const taskDot = document.createElement("i");
-        taskDot.className = "calendar-dot task-dot";
+        taskDot.className = `calendar-dot task-dot${tasksDue.some((task) => task.deadlineType) ? " assignment-dot" : ""}`;
         dots.append(taskDot);
       }
       if (eventsDue.length) {
@@ -272,11 +277,40 @@ function renderSelectedDay() {
     tasksDue.forEach((task) => {
       const item = document.createElement("li");
       item.className = `calendar-task-entry${task.completed ? " is-completed" : ""}`;
-      const title = document.createElement("span");
+      const detail = document.createElement("span");
+      const title = document.createElement("strong");
       title.textContent = task.text;
       const category = document.createElement("small");
-      category.textContent = task.category === "exam-prep" ? "Exam Prep" : task.category;
-      item.append(title, category);
+      category.textContent = task.deadlineType
+        ? assignmentTypeLabel(task.deadlineType)
+        : task.category === "exam-prep" ? "Exam Prep" : task.category[0].toUpperCase() + task.category.slice(1);
+      detail.append(title, category);
+      const actions = document.createElement("span");
+      actions.className = "calendar-task-actions";
+      const done = document.createElement("button");
+      done.type = "button";
+      done.className = "calendar-task-action";
+      done.textContent = task.completed ? "Undo" : "Done";
+      done.setAttribute("aria-label", `${task.completed ? "Reopen" : "Complete"} ${task.text}`);
+      done.addEventListener("click", () => {
+        task.completed = !task.completed;
+        task.completedAt = task.completed ? Date.now() : null;
+        if (task.completed) { trainingWins += 1; saveTrainingWins(); }
+        saveTasks();
+        renderTasks();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "calendar-task-action calendar-task-delete";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${task.text}`);
+      remove.addEventListener("click", () => {
+        tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
+        saveTasks();
+        renderTasks();
+      });
+      actions.append(done, remove);
+      item.append(detail, actions);
       calendarDayTasks.append(item);
     });
   }
@@ -316,13 +350,12 @@ function renderSelectedDay() {
 
 function renderUpcomingDeadlines() {
   upcomingDeadlines.replaceChildren();
-  const today = localDateString();
   const upcoming = [
     ...tasks
-      .filter((task) => !task.completed && task.dueDate && task.dueDate >= today)
-      .map((task) => ({ date: task.dueDate, title: task.text, type: "Task" })),
+      .filter((task) => !task.completed && task.dueDate)
+      .map((task) => ({ date: task.dueDate, title: task.text, type: task.deadlineType ? assignmentTypeLabel(task.deadlineType) : "Task" })),
     ...calendarEvents
-      .filter((event) => event.date >= today && ["submission", "exam"].includes(event.type))
+      .filter((event) => ["submission", "exam"].includes(event.type))
       .map((event) => ({ date: event.date, title: event.title, type: event.type })),
   ].sort((left, right) => left.date.localeCompare(right.date) || left.title.localeCompare(right.title)).slice(0, 3);
 
@@ -346,7 +379,8 @@ function renderUpcomingDeadlines() {
     const days = daysUntil(deadline.date);
     const countdown = document.createElement("span");
     countdown.className = "deadline-countdown";
-    countdown.textContent = days === 0 ? "Due Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+    countdown.classList.add(days < 0 ? "is-overdue" : days === 0 ? "is-due-today" : days === 1 ? "is-tomorrow" : "is-upcoming");
+    countdown.textContent = days < 0 ? "Overdue" : days === 0 ? "Due Today" : days === 1 ? "Tomorrow" : `${days} days left`;
     item.append(detail, countdown);
     upcomingDeadlines.append(item);
   });
@@ -383,6 +417,48 @@ calendarEventForm.addEventListener("submit", (event) => {
   calendarEventTitle.focus();
 });
 
+function assignmentTypeLabel(type) {
+  return ({ "lab-record": "Lab Record", assignment: "Assignment", exam: "Exam", project: "Project" })[type] || "Assignment";
+}
+
+assignmentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = assignmentTitle.value.trim();
+  const type = assignmentType.value;
+  const date = assignmentDate.value;
+  if (!title || !ASSIGNMENT_TYPES.includes(type) || !date) return;
+  tasks.push({
+    id: `${Date.now()}-${Math.random()}`,
+    text: title,
+    completed: false,
+    priority: "medium",
+    dueDate: date,
+    category: type === "exam" ? "exam-prep" : "assignment",
+    deadlineType: type,
+    createdAt: Date.now(),
+    completedAt: null,
+  });
+  saveTasks();
+  assignmentForm.reset();
+  currentFilter = "all";
+  currentCategory = "all";
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === "all";
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  subjectFilterButtons.forEach((button) => {
+    const selected = button.dataset.categoryFilter === "all";
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  calendarViewDate = new Date(`${date}T00:00:00`);
+  calendarViewDate.setDate(1);
+  selectedCalendarDate = date;
+  renderTasks();
+  assignmentTitle.focus();
+});
+
 function loadTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -395,6 +471,7 @@ function loadTasks() {
             completed: Boolean(task.completed),
             priority: ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium",
             dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
+            deadlineType: ASSIGNMENT_TYPES.includes(task.deadlineType) ? task.deadlineType : "",
             category: CATEGORIES.includes(task.category) ? task.category : "study",
             createdAt: Number.isFinite(Number(task.createdAt))
               ? Number(task.createdAt)
@@ -530,6 +607,13 @@ function renderTasks() {
       ? "Exam Prep"
       : task.category.charAt(0).toUpperCase() + task.category.slice(1);
     metadata.append(category);
+
+    if (task.deadlineType) {
+      const assignmentKind = document.createElement("span");
+      assignmentKind.className = "assignment-kind-badge";
+      assignmentKind.textContent = assignmentTypeLabel(task.deadlineType);
+      metadata.append(assignmentKind);
+    }
 
     const priority = document.createElement("span");
     priority.className = `priority-badge priority-${task.priority}`;

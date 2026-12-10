@@ -45,7 +45,7 @@
             <h3 id="selected-day-label"></h3>
             <button id="close-selected-day" class="calendar-close-button" type="button" aria-label="Close selected date">×</button>
           </div>
-          <p class="calendar-list-label">TASKS DUE</p>
+          <p class="calendar-list-label">ASSIGNMENTS & TASKS DUE</p>
           <ul id="calendar-day-tasks" class="calendar-detail-list"></ul>
           <p class="calendar-list-label">MILESTONES</p>
           <ul id="calendar-day-events" class="calendar-detail-list"></ul>
@@ -62,9 +62,9 @@
             </div>
           </form>
         </div>
-        <div class="calendar-legend" aria-hidden="true"><span><i class="task-legend-dot"></i>Task</span><span><i class="event-legend-dot"></i>Milestone</span></div>
+        <div class="calendar-legend" aria-hidden="true"><span><i class="task-legend-dot"></i>Task</span><span><i class="assignment-legend-dot"></i>Assignment</span><span><i class="event-legend-dot"></i>Milestone</span></div>
         <div class="upcoming-section">
-          <p class="calendar-list-label">UP NEXT</p>
+          <p class="calendar-list-label">UPCOMING DEADLINES</p>
           <ul id="upcoming-deadlines" class="upcoming-deadlines"></ul>
         </div>
       </section>
@@ -171,6 +171,22 @@
         <span class="stat-pill stat-completed"><span aria-hidden="true">✓</span> Completed <strong id="stat-completed">0</strong></span>
         <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High Priority <strong id="stat-high">0</strong></span>
       </div>
+    </section>
+
+    <section class="assignment-tracker" aria-labelledby="assignment-tracker-heading">
+      <div class="assignment-tracker-heading">
+        <div><p class="eyebrow">PLAN YOUR NEXT TRAINING</p><h2 id="assignment-tracker-heading">Assignment &amp; Deadline Tracker</h2></div>
+        <span class="assignment-tracker-mark" aria-hidden="true">✦</span>
+      </div>
+      <form id="assignment-form" class="assignment-form">
+        <label>Assignment title<input id="assignment-title" type="text" maxlength="160" placeholder="e.g. Biology chapter report" required></label>
+        <label>Subject / type<select id="assignment-type" required>
+          <option value="assignment">Assignment</option><option value="exam">Exam</option>
+          <option value="lab-record">Lab Record</option><option value="project">Project</option>
+        </select></label>
+        <label>Deadline date<input id="assignment-date" type="date" required></label>
+        <button class="add-button assignment-submit" type="submit">Add to Calendar</button>
+      </form>
     </section>
 
     <div class="workspace-grid">
