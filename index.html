@@ -48,7 +48,10 @@
           <h1>Three-Sword Study Dojo</h1>
         </div>
       </div>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
+        <button id="profile-open" class="profile-open-button" type="button">Profile</button>
+      </div>
     </header>
 
     <section id="view-daily" class="app-view is-active" data-view="daily" aria-label="Daily Quests">
@@ -272,6 +275,46 @@
         <div><p class="eyebrow">QUEST SUMMARY</p><h3 id="completion-summary-heading">Completed tasks</h3><p>Completed quests contribute to your training rank and bounty.</p></div>
         <strong><span id="stats-completed-summary">0</span><small> tasks</small></strong>
       </section>
+    </section>
+    <section id="view-profile" class="app-view profile-view" data-view="profile" aria-label="Wanted Poster Profile" hidden>
+      <div class="view-intro profile-view-heading">
+        <div><p class="eyebrow">YOUR DOJO IDENTITY</p><h2>Wanted Poster Profile</h2><p>Personalize your poster and keep your bounty up to date.</p></div>
+        <button id="profile-back" class="profile-back-button" type="button">Back to Dojo</button>
+      </div>
+      <div class="profile-layout">
+        <div class="poster-column">
+          <article id="wanted-poster" class="wanted-poster" data-poster-filter="original" aria-label="Wanted poster preview">
+            <div class="poster-top-flourish" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
+            <h3 class="poster-wanted">WANTED</h3>
+            <div class="poster-portrait-frame"><img id="poster-photo" src="zoro-study.png" alt="Profile portrait"></div>
+            <p class="poster-deadline">DEAD OR ALIVE</p>
+            <div class="poster-name-wrap"><span class="poster-side-flourish" aria-hidden="true">❧</span><h4 id="poster-display-name" class="poster-name">RORONOA ZORO</h4><span class="poster-side-flourish" aria-hidden="true">❧</span></div>
+            <p class="poster-bounty"><span aria-label="Berry">฿</span><strong id="poster-bounty-value">0-</strong></p>
+            <footer class="poster-footer"><small>For outstanding service to the study seas.<br>Issued by the Three-Sword Dojo.</small><strong>MARINE</strong></footer>
+            <div class="poster-bottom-flourish" aria-hidden="true">❧ &nbsp; &nbsp; ❧</div>
+          </article>
+        </div>
+        <section class="profile-editor" aria-labelledby="profile-editor-heading">
+          <div class="profile-editor-heading"><p class="eyebrow">PERSONALIZE YOUR POSTER</p><h3 id="profile-editor-heading">Profile Editor</h3></div>
+          <form id="profile-form" class="profile-form">
+            <label for="profile-name">Display Name<input id="profile-name" name="displayName" type="text" maxlength="48" autocomplete="name" placeholder="Roronoa Zoro"></label>
+            <label for="profile-course">Course / Semester<input id="profile-course" name="course" type="text" maxlength="80" placeholder="e.g. Biology · Semester 2"></label>
+            <label for="profile-goal">Personal Study Goal<textarea id="profile-goal" name="goal" rows="3" maxlength="240" placeholder="What are you training toward?"></textarea></label>
+          </form>
+          <div class="portrait-controls">
+            <p class="profile-control-label">POSTER PORTRAIT</p>
+            <button id="upload-photo" class="upload-photo-button" type="button">Upload Photo</button>
+            <input id="photo-file" type="file" accept="image/*" hidden>
+            <div class="poster-filter-controls" role="group" aria-label="Poster photo filter">
+              <button type="button" class="poster-filter-button is-selected" data-poster-filter="original" aria-pressed="true">Original</button>
+              <button type="button" class="poster-filter-button" data-poster-filter="vintage" aria-pressed="false">Wanted Vintage</button>
+              <button type="button" class="poster-filter-button" data-poster-filter="moss" aria-pressed="false">Zoro Moss</button>
+            </div>
+            <p id="profile-save-status" class="profile-save-status" aria-live="polite">Saved on this device</p>
+          </div>
+          <button id="download-poster" class="poster-download-button" type="button">Download Poster as PNG</button>
+        </section>
+      </div>
     </section>
   </main>
   </div>

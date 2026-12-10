@@ -5,6 +5,7 @@ const STUDY_STATS_KEY = "todo-list-study-stats";
 const SCRATCHPAD_KEY = "todo-list-scratchpad";
 const CALENDAR_EVENTS_KEY = "todo-list-calendar-events";
 const VIEW_SESSION_KEY = "todo-list-active-view";
+const PROFILE_STORAGE_KEY = "todo-list-profile";
 const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
@@ -49,9 +50,42 @@ const assignmentTitle = document.querySelector("#assignment-title");
 const assignmentType = document.querySelector("#assignment-type");
 const assignmentDate = document.querySelector("#assignment-date");
 const ASSIGNMENT_TYPES = ["assignment", "exam", "lab-record", "project"];
+const profileOpenButton = document.querySelector("#profile-open");
+const profileBackButton = document.querySelector("#profile-back");
+const profileForm = document.querySelector("#profile-form");
+const profileNameInput = document.querySelector("#profile-name");
+const profileCourseInput = document.querySelector("#profile-course");
+const profileGoalInput = document.querySelector("#profile-goal");
+const profileSaveStatus = document.querySelector("#profile-save-status");
+const wantedPoster = document.querySelector("#wanted-poster");
+const posterPhoto = document.querySelector("#poster-photo");
+const posterDisplayName = document.querySelector("#poster-display-name");
+const posterBountyValue = document.querySelector("#poster-bounty-value");
+const uploadPhotoButton = document.querySelector("#upload-photo");
+const photoFileInput = document.querySelector("#photo-file");
+const posterFilterButtons = document.querySelectorAll(".poster-filter-button[data-poster-filter]");
+const downloadPosterButton = document.querySelector("#download-poster");
 const viewTabs = document.querySelectorAll("[data-view-target]");
 const appViews = document.querySelectorAll("[data-view]");
-const validViews = ["daily", "exam", "deadlines", "stats"];
+const validViews = ["daily", "exam", "deadlines", "stats", "profile"];
+let previousView = "daily";
+
+function loadProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "{}");
+    return {
+      displayName: typeof saved.displayName === "string" ? saved.displayName : "Roronoa Zoro",
+      course: typeof saved.course === "string" ? saved.course : "",
+      goal: typeof saved.goal === "string" ? saved.goal : "",
+      photo: typeof saved.photo === "string" ? saved.photo : "",
+      filter: ["original", "vintage", "moss"].includes(saved.filter) ? saved.filter : "original",
+    };
+  } catch {
+    return { displayName: "Roronoa Zoro", course: "", goal: "", photo: "", filter: "original" };
+  }
+}
+
+let profileData = loadProfile();
 
 function storedView() {
   try {
@@ -83,10 +117,206 @@ function setActiveView(viewName) {
 }
 
 viewTabs.forEach((tab) => tab.addEventListener("click", () => {
+  if (document.body.dataset.activeView === "profile") previousView = tab.dataset.viewTarget;
   setActiveView(tab.dataset.viewTarget);
   if (window.matchMedia("(max-width: 860px)").matches) setSidebarOpen(false);
 }));
 setActiveView(storedView());
+
+profileOpenButton.addEventListener("click", () => {
+  if (document.body.dataset.activeView !== "profile") previousView = document.body.dataset.activeView || "daily";
+  setActiveView("profile");
+  setSidebarOpen(false);
+});
+profileBackButton.addEventListener("click", () => setActiveView(validViews.includes(previousView) && previousView !== "profile" ? previousView : "daily"));
+
+function saveProfile() {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData));
+    profileSaveStatus.textContent = "Saved on this device";
+  } catch {
+    profileSaveStatus.textContent = "Profile saved for this session";
+  }
+}
+
+function refreshPosterProfile() {
+  const displayName = profileData.displayName.trim() || "Roronoa Zoro";
+  profileNameInput.value = profileData.displayName;
+  profileCourseInput.value = profileData.course;
+  profileGoalInput.value = profileData.goal;
+  posterDisplayName.textContent = displayName.toLocaleUpperCase();
+  posterPhoto.src = profileData.photo || "zoro-study.png";
+  wantedPoster.dataset.posterFilter = profileData.filter;
+  posterFilterButtons.forEach((button) => {
+    const selected = button.dataset.posterFilter === profileData.filter;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+refreshPosterProfile();
+profileForm.addEventListener("input", () => {
+  profileData.displayName = profileNameInput.value;
+  profileData.course = profileCourseInput.value;
+  profileData.goal = profileGoalInput.value;
+  posterDisplayName.textContent = profileData.displayName.trim().toLocaleUpperCase() || "RORONOA ZORO";
+  saveProfile();
+});
+posterFilterButtons.forEach((button) => button.addEventListener("click", () => {
+  profileData.filter = button.dataset.posterFilter;
+  wantedPoster.dataset.posterFilter = profileData.filter;
+  posterFilterButtons.forEach((filterButton) => {
+    const selected = filterButton === button;
+    filterButton.classList.toggle("is-selected", selected);
+    filterButton.setAttribute("aria-pressed", String(selected));
+  });
+  saveProfile();
+}));
+uploadPhotoButton.addEventListener("click", () => photoFileInput.click());
+photoFileInput.addEventListener("change", () => {
+  const file = photoFileInput.files && photoFileInput.files[0];
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    const image = new Image();
+    image.addEventListener("load", () => {
+      const scale = Math.min(1, 1000 / image.width, 1000 / image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#dfd3be";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      profileData.photo = canvas.toDataURL("image/jpeg", .86);
+      posterPhoto.src = profileData.photo;
+      saveProfile();
+    }, { once: true });
+    image.addEventListener("error", () => { profileSaveStatus.textContent = "Could not load that photo"; }, { once: true });
+    image.src = String(reader.result);
+  }, { once: true });
+  reader.addEventListener("error", () => { profileSaveStatus.textContent = "Could not read that photo"; }, { once: true });
+  reader.readAsDataURL(file);
+  photoFileInput.value = "";
+});
+
+function updatePosterBounty() {
+  const bounty = trainingWins * 100_000;
+  posterBountyValue.textContent = `${bounty.toLocaleString("en-US")}-`;
+}
+
+function coverImage(context, image, x, y, width, height) {
+  const scale = Math.max(width / image.width, height / image.height);
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+  const sourceX = (image.width - sourceWidth) / 2;
+  const sourceY = (image.height - sourceHeight) / 2;
+  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+}
+
+async function downloadWantedPoster() {
+  downloadPosterButton.disabled = true;
+  profileSaveStatus.textContent = "Preparing your poster…";
+  try {
+    const image = new Image();
+    image.src = profileData.photo || "zoro-study.png";
+    if (!image.complete || image.naturalWidth === 0) {
+      await new Promise((resolve, reject) => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", reject, { once: true });
+      });
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 1000;
+    canvas.height = 1400;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#dfd3be";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = "#3b2d22";
+    context.lineWidth = 8;
+    context.strokeRect(25, 25, 950, 1350);
+    context.lineWidth = 2;
+    context.strokeRect(42, 42, 916, 1316);
+    context.save();
+    context.translate(500, 190);
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#3b2d22";
+    let headingSize = 178;
+    context.font = `900 ${headingSize}px Georgia, "Times New Roman", serif`;
+    while (context.measureText("WANTED").width > 860 && headingSize > 110) {
+      headingSize -= 4;
+      context.font = `900 ${headingSize}px Georgia, "Times New Roman", serif`;
+    }
+    context.fillText("WANTED", 0, 0);
+    context.restore();
+
+    const portrait = { x: 95, y: 300, width: 810, height: 555 };
+    context.fillStyle = "#3b2d22";
+    context.fillRect(portrait.x - 7, portrait.y - 7, portrait.width + 14, portrait.height + 14);
+    context.save();
+    context.filter = profileData.filter === "vintage"
+      ? "sepia(.72) saturate(.78) contrast(1.08)"
+      : profileData.filter === "moss"
+        ? "sepia(.15) saturate(.72) hue-rotate(-22deg) contrast(1.06)"
+        : "none";
+    coverImage(context, image, portrait.x, portrait.y, portrait.width, portrait.height);
+    context.restore();
+    context.strokeStyle = "#3b2d22";
+    context.lineWidth = 4;
+    context.strokeRect(portrait.x, portrait.y, portrait.width, portrait.height);
+
+    context.fillStyle = "#3b2d22";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = '900 62px Georgia, "Times New Roman", serif';
+    context.fillText("DEAD OR ALIVE", 500, 930);
+
+    const displayName = (profileData.displayName.trim() || "Roronoa Zoro").toLocaleUpperCase();
+    let nameSize = 94;
+    context.font = `900 ${nameSize}px Georgia, "Times New Roman", serif`;
+    while (context.measureText(displayName).width > 820 && nameSize > 46) {
+      nameSize -= 3;
+      context.font = `900 ${nameSize}px Georgia, "Times New Roman", serif`;
+    }
+    context.fillText("❧", 86, 1030);
+    context.fillText(displayName, 500, 1030);
+    context.fillText("❧", 914, 1030);
+
+    const bounty = `${(trainingWins * 100_000).toLocaleString("en-US")}-`;
+    context.font = '900 72px Georgia, "Times New Roman", serif';
+    context.fillText(`฿ ${bounty}`, 500, 1150);
+
+    context.strokeStyle = "rgba(59,45,34,.55)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(88, 1240);
+    context.lineTo(912, 1240);
+    context.stroke();
+    context.textAlign = "left";
+    context.font = '600 22px Georgia, "Times New Roman", serif';
+    context.fillText("For outstanding service to the study seas.", 92, 1284);
+    context.fillText("Issued by the Three-Sword Dojo.", 92, 1316);
+    context.textAlign = "right";
+    context.font = '900 66px Georgia, "Times New Roman", serif';
+    context.fillText("MARINE", 910, 1310);
+    context.textAlign = "center";
+    context.font = 'bold 25px Georgia, "Times New Roman", serif';
+    context.fillText("✦   ✧   ✦", 500, 1350);
+
+    const link = document.createElement("a");
+    link.download = `${displayName.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "dojo"}-wanted-poster.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    profileSaveStatus.textContent = "Poster downloaded as PNG";
+  } catch {
+    profileSaveStatus.textContent = "Could not create the poster image";
+  } finally {
+    downloadPosterButton.disabled = false;
+  }
+}
+
+downloadPosterButton.addEventListener("click", downloadWantedPoster);
 
 let tasks = loadTasks();
 let calendarEvents = loadCalendarEvents();
@@ -713,6 +943,7 @@ function renderRankStats() {
   document.querySelector("#rank-name").textContent = rank.name;
   document.querySelector("#rank-next").textContent = nextRank ? `Next: ${nextRank.name}` : "Final rank achieved";
   document.querySelector("#bounty-value").textContent = new Intl.NumberFormat().format(trainingWins * 100_000);
+  updatePosterBounty();
   document.querySelector("#progress-fill").style.width = `${progress}%`;
   progressTrack.setAttribute("aria-valuenow", String(progress));
   document.querySelector("#progress-caption").textContent = nextRank
