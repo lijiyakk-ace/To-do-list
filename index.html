@@ -15,8 +15,14 @@
         <span class="sidebar-emblem" aria-hidden="true">三</span>
         <div><p class="eyebrow">THREE-SWORD DOJO</p><h2>Study menu</h2></div>
       </div>
-
-      <section class="sidebar-section" aria-labelledby="subject-menu-heading">
+      <nav class="view-navigation" aria-label="Study dashboard views">
+        <p class="sidebar-label">DOJO VIEWS</p>
+        <button class="view-tab is-active" type="button" data-view-target="daily" aria-current="page"><span class="view-tab-icon" aria-hidden="true">01</span><span>Daily Quests</span></button>
+        <button class="view-tab" type="button" data-view-target="exam" aria-current="false"><span class="view-tab-icon" aria-hidden="true">02</span><span>Exam Prep Mode</span></button>
+        <button class="view-tab" type="button" data-view-target="deadlines" aria-current="false"><span class="view-tab-icon" aria-hidden="true">03</span><span>Deadlines &amp; Calendar</span></button>
+        <button class="view-tab" type="button" data-view-target="stats" aria-current="false"><span class="view-tab-icon" aria-hidden="true">04</span><span>Dojo Stats</span></button>
+      </nav>
+      <section class="sidebar-section sidebar-subjects" aria-labelledby="subject-menu-heading">
         <p class="sidebar-label" id="subject-menu-heading">QUESTS BY SUBJECT</p>
         <nav class="subject-menu" aria-label="Filter by subject">
           <button class="subject-filter is-selected" type="button" data-category-filter="all" aria-pressed="true"><span>All Quests</span><span class="subject-count" data-subject-count="all">0</span></button>
@@ -25,70 +31,6 @@
           <button class="subject-filter" type="button" data-category-filter="exam-prep" aria-pressed="false"><span>Exam Prep</span><span class="subject-count" data-subject-count="exam-prep">0</span></button>
           <button class="subject-filter" type="button" data-category-filter="personal" aria-pressed="false"><span>Personal</span><span class="subject-count" data-subject-count="personal">0</span></button>
         </nav>
-      </section>
-
-      <section class="sidebar-section calendar-section" aria-labelledby="calendar-heading">
-        <div class="calendar-heading-row">
-          <p class="sidebar-label" id="calendar-heading">DOJO DEADLINES</p>
-          <div class="calendar-navigation">
-            <button id="calendar-previous" class="calendar-nav-button" type="button" aria-label="Previous month">‹</button>
-            <span id="calendar-month" aria-live="polite"></span>
-            <button id="calendar-next" class="calendar-nav-button" type="button" aria-label="Next month">›</button>
-          </div>
-        </div>
-        <div class="calendar-weekdays" aria-hidden="true">
-          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-        </div>
-        <div id="deadline-calendar" class="deadline-calendar" role="group" aria-label="Monthly deadline calendar"></div>
-        <div id="selected-day-panel" class="selected-day-panel" hidden>
-          <div class="selected-day-heading">
-            <h3 id="selected-day-label"></h3>
-            <button id="close-selected-day" class="calendar-close-button" type="button" aria-label="Close selected date">×</button>
-          </div>
-          <p class="calendar-list-label">ASSIGNMENTS & TASKS DUE</p>
-          <ul id="calendar-day-tasks" class="calendar-detail-list"></ul>
-          <p class="calendar-list-label">MILESTONES</p>
-          <ul id="calendar-day-events" class="calendar-detail-list"></ul>
-          <form id="calendar-event-form" class="calendar-event-form">
-            <label for="calendar-event-title">Add important date</label>
-            <input id="calendar-event-title" type="text" maxlength="80" placeholder="Milestone title" required>
-            <div class="calendar-event-controls">
-              <select id="calendar-event-type" aria-label="Milestone type">
-                <option value="submission">Submission</option>
-                <option value="exam">Exam</option>
-                <option value="reminder">Reminder</option>
-              </select>
-              <button type="submit">Save date</button>
-            </div>
-          </form>
-        </div>
-        <div class="calendar-legend" aria-hidden="true"><span><i class="task-legend-dot"></i>Task</span><span><i class="assignment-legend-dot"></i>Assignment</span><span><i class="event-legend-dot"></i>Milestone</span></div>
-        <div class="upcoming-section">
-          <p class="calendar-list-label">UPCOMING DEADLINES</p>
-          <ul id="upcoming-deadlines" class="upcoming-deadlines"></ul>
-        </div>
-      </section>
-
-      <section class="sidebar-section sidebar-stats" aria-labelledby="training-stats-heading">
-        <p class="sidebar-label" id="training-stats-heading">TRAINING LOG</p>
-        <div class="sidebar-stat"><span><span aria-hidden="true">🔥</span> Study streak</span><strong><span id="study-streak">0</span> days</strong></div>
-        <div class="sidebar-stat"><span><span aria-hidden="true">◷</span> Focus sessions today</span><strong id="sessions-today">0</strong></div>
-      </section>
-
-      <section class="sidebar-section scratchpad-section" aria-labelledby="scratchpad-heading">
-        <label class="sidebar-label" id="scratchpad-heading" for="study-scratchpad">DOJO SCRATCHPAD</label>
-        <textarea id="study-scratchpad" rows="5" maxlength="1200" placeholder="Quick notes, reminders, ideas…"></textarea>
-        <p id="scratchpad-status" class="scratchpad-status" aria-live="polite">Saved on this device</p>
-      </section>
-
-      <section class="sidebar-section ambience-section" aria-labelledby="ambience-heading">
-        <p class="sidebar-label" id="ambience-heading">DOJO AMBIENCE</p>
-        <div class="ambience-controls" role="group" aria-label="Ambient sound">
-          <button type="button" class="ambience-button" data-ambience="rain" aria-pressed="false">Rain</button>
-          <button type="button" class="ambience-button" data-ambience="wind" aria-pressed="false">Wind</button>
-          <button type="button" class="ambience-button is-selected" data-ambience="mute" aria-pressed="true">Mute</button>
-        </div>
-        <p id="ambience-status" class="ambience-status" aria-live="polite">Sound is off</p>
       </section>
     </aside>
 
@@ -109,7 +51,8 @@
       <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
     </header>
 
-    <section class="welcome-banner" aria-label="Zoro study sensei">
+    <section id="view-daily" class="app-view is-active" data-view="daily" aria-label="Daily Quests">
+      <section class="welcome-banner compact-banner" aria-label="Zoro study sensei">
       <div class="welcome-copy">
         <p class="eyebrow">YOUR STUDY JOURNEY STARTS HERE</p>
         <h2>Sharpen your focus.</h2>
@@ -143,53 +86,6 @@
         </svg>
       </div>
     </section>
-
-    <section class="progress-card" aria-labelledby="progress-heading">
-      <div class="progress-heading-row">
-        <div>
-          <p class="eyebrow">YOUR BOUNTY GROWS WITH EVERY WIN</p>
-          <h2 id="progress-heading">Path to World’s Greatest Student</h2>
-        </div>
-        <div class="bounty-display"><span id="bounty-value">0</span><small>Berries</small></div>
-      </div>
-      <div class="rank-line">
-        <span id="rank-name" class="rank-name">East Blue Rookie</span>
-        <span id="rank-next" class="rank-next">Next: Pirate Hunter</span>
-      </div>
-      <div class="progress-track" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div id="progress-fill" class="progress-fill"></div>
-      </div>
-      <p id="progress-caption" class="progress-caption">Complete tasks to earn bounty and climb the ranks.</p>
-      <div class="rank-path" aria-label="Study ranks">
-        <span class="rank-step is-current" data-rank-step="0">East Blue Rookie</span>
-        <span class="rank-step" data-rank-step="1">Pirate Hunter</span>
-        <span class="rank-step" data-rank-step="2">Santoryu Master</span>
-        <span class="rank-step" data-rank-step="3">King of Hell</span>
-      </div>
-      <div class="stat-pills" aria-label="Task statistics">
-        <span class="stat-pill stat-total"><span aria-hidden="true">▤</span> Total <strong id="stat-total">0</strong></span>
-        <span class="stat-pill stat-completed"><span aria-hidden="true">✓</span> Completed <strong id="stat-completed">0</strong></span>
-        <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High Priority <strong id="stat-high">0</strong></span>
-      </div>
-    </section>
-
-    <section class="assignment-tracker" aria-labelledby="assignment-tracker-heading">
-      <div class="assignment-tracker-heading">
-        <div><p class="eyebrow">PLAN YOUR NEXT TRAINING</p><h2 id="assignment-tracker-heading">Assignment &amp; Deadline Tracker</h2></div>
-        <span class="assignment-tracker-mark" aria-hidden="true">✦</span>
-      </div>
-      <form id="assignment-form" class="assignment-form">
-        <label>Assignment title<input id="assignment-title" type="text" maxlength="160" placeholder="e.g. Biology chapter report" required></label>
-        <label>Subject / type<select id="assignment-type" required>
-          <option value="assignment">Assignment</option><option value="exam">Exam</option>
-          <option value="lab-record">Lab Record</option><option value="project">Project</option>
-        </select></label>
-        <label>Deadline date<input id="assignment-date" type="date" required></label>
-        <button class="add-button assignment-submit" type="submit">Add to Calendar</button>
-      </form>
-    </section>
-
-    <div class="workspace-grid">
       <section class="task-panel" aria-label="Study tasks">
         <div class="section-heading">
           <div>
@@ -242,8 +138,10 @@
           <button id="clear-completed" class="clear-completed-button" type="button">Clear Completed</button>
         </footer>
       </section>
-
-      <aside class="timer-card" aria-labelledby="timer-heading">
+    </section>
+    <section id="view-exam" class="app-view" data-view="exam" aria-label="Exam Prep Mode" hidden>
+      <div class="view-intro"><p class="eyebrow">QUIET THE NOISE. DRAW YOUR SWORDS.</p><h2>Exam Prep Mode</h2><p>A focused room for one uninterrupted study sprint.</p></div>
+      <div class="exam-room-grid"><div class="exam-sensei" aria-label="Zoro in active study mode"><img src="zoro-study.png" alt="Chibi Zoro in active sword-ready study mode"><span>Bandana on. Focus up.</span></div><aside class="timer-card" aria-labelledby="timer-heading">
         <div class="timer-card-top">
           <span class="timer-icon" aria-hidden="true">◷</span>
           <span class="timer-tag">FOCUS TRAINING</span>
@@ -259,8 +157,122 @@
           <button id="timer-reset" class="timer-secondary" type="button">Reset</button>
         </div>
         <div class="timer-tip"><span aria-hidden="true">☕</span><p>Train with focus, then take a well-earned break.</p></div>
-      </aside>
-    </div>
+      </aside></div>
+      <div class="exam-tools-grid"><section class="sidebar-section scratchpad-section" aria-labelledby="scratchpad-heading">
+        <label class="sidebar-label" id="scratchpad-heading" for="study-scratchpad">DOJO SCRATCHPAD</label>
+        <textarea id="study-scratchpad" rows="5" maxlength="1200" placeholder="Quick notes, reminders, ideas…"></textarea>
+        <p id="scratchpad-status" class="scratchpad-status" aria-live="polite">Saved on this device</p>
+      </section><section class="sidebar-section ambience-section" aria-labelledby="ambience-heading">
+        <p class="sidebar-label" id="ambience-heading">DOJO AMBIENCE</p>
+        <div class="ambience-controls" role="group" aria-label="Ambient sound">
+          <button type="button" class="ambience-button" data-ambience="rain" aria-pressed="false">Rain</button>
+          <button type="button" class="ambience-button" data-ambience="wind" aria-pressed="false">Wind</button>
+          <button type="button" class="ambience-button is-selected" data-ambience="mute" aria-pressed="true">Mute</button>
+        </div>
+        <p id="ambience-status" class="ambience-status" aria-live="polite">Sound is off</p>
+      </section></div>
+    </section>
+    <section id="view-deadlines" class="app-view" data-view="deadlines" aria-label="Deadlines and Calendar" hidden>
+      <div class="view-intro"><p class="eyebrow">KEEP EVERY MILESTONE IN SIGHT</p><h2>Deadlines &amp; Calendar</h2><p>Plan assignments and see every task due date in one place.</p></div>
+      <div class="deadlines-view-grid">
+        <section class="calendar-section calendar-card" aria-labelledby="calendar-heading">
+        <div class="calendar-heading-row">
+          <p class="sidebar-label" id="calendar-heading">DOJO DEADLINES</p>
+          <div class="calendar-navigation">
+            <button id="calendar-previous" class="calendar-nav-button" type="button" aria-label="Previous month">‹</button>
+            <span id="calendar-month" aria-live="polite"></span>
+            <button id="calendar-next" class="calendar-nav-button" type="button" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div id="deadline-calendar" class="deadline-calendar" role="group" aria-label="Monthly deadline calendar"></div>
+        <div id="selected-day-panel" class="selected-day-panel" hidden>
+          <div class="selected-day-heading">
+            <h3 id="selected-day-label"></h3>
+            <button id="close-selected-day" class="calendar-close-button" type="button" aria-label="Close selected date">×</button>
+          </div>
+          <p class="calendar-list-label">ASSIGNMENTS & TASKS DUE</p>
+          <ul id="calendar-day-tasks" class="calendar-detail-list"></ul>
+          <p class="calendar-list-label">MILESTONES</p>
+          <ul id="calendar-day-events" class="calendar-detail-list"></ul>
+          <form id="calendar-event-form" class="calendar-event-form">
+            <label for="calendar-event-title">Add important date</label>
+            <input id="calendar-event-title" type="text" maxlength="80" placeholder="Milestone title" required>
+            <div class="calendar-event-controls">
+              <select id="calendar-event-type" aria-label="Milestone type">
+                <option value="submission">Submission</option>
+                <option value="exam">Exam</option>
+                <option value="reminder">Reminder</option>
+              </select>
+              <button type="submit">Save date</button>
+            </div>
+          </form>
+        </div>
+        <div class="calendar-legend" aria-hidden="true"><span><i class="task-legend-dot"></i>Task</span><span><i class="assignment-legend-dot"></i>Assignment</span><span><i class="event-legend-dot"></i>Milestone</span></div>
+        <div class="upcoming-section">
+          <p class="calendar-list-label">UPCOMING DEADLINES</p>
+          <ul id="upcoming-deadlines" class="upcoming-deadlines"></ul>
+        </div>
+      </section>
+        <div class="deadline-side-column"><section class="assignment-tracker" aria-labelledby="assignment-tracker-heading">
+      <div class="assignment-tracker-heading">
+        <div><p class="eyebrow">PLAN YOUR NEXT TRAINING</p><h2 id="assignment-tracker-heading">Assignment &amp; Deadline Tracker</h2></div>
+        <span class="assignment-tracker-mark" aria-hidden="true">✦</span>
+      </div>
+      <form id="assignment-form" class="assignment-form">
+        <label>Assignment title<input id="assignment-title" type="text" maxlength="160" placeholder="e.g. Biology chapter report" required></label>
+        <label>Subject / type<select id="assignment-type" required>
+          <option value="assignment">Assignment</option><option value="exam">Exam</option>
+          <option value="lab-record">Lab Record</option><option value="project">Project</option>
+        </select></label>
+        <label>Deadline date<input id="assignment-date" type="date" required></label>
+        <button class="add-button assignment-submit" type="submit">Add to Calendar</button>
+      </form>
+    </section></div>
+      </div>
+    </section>
+    <section id="view-stats" class="app-view" data-view="stats" aria-label="Dojo Stats" hidden>
+      <div class="view-intro"><p class="eyebrow">EVERY WIN ADDS TO YOUR BOUNTY</p><h2>Dojo Stats</h2><p>Track your rank, consistency, and training milestones.</p></div>
+      <section class="progress-card" aria-labelledby="progress-heading">
+      <div class="progress-heading-row">
+        <div>
+          <p class="eyebrow">YOUR BOUNTY GROWS WITH EVERY WIN</p>
+          <h2 id="progress-heading">Path to World’s Greatest Student</h2>
+        </div>
+        <div class="bounty-display"><span id="bounty-value">0</span><small>Berries</small></div>
+      </div>
+      <div class="rank-line">
+        <span id="rank-name" class="rank-name">East Blue Rookie</span>
+        <span id="rank-next" class="rank-next">Next: Pirate Hunter</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="progress-caption" class="progress-caption">Complete tasks to earn bounty and climb the ranks.</p>
+      <div class="rank-path" aria-label="Study ranks">
+        <span class="rank-step is-current" data-rank-step="0">East Blue Rookie</span>
+        <span class="rank-step" data-rank-step="1">Pirate Hunter</span>
+        <span class="rank-step" data-rank-step="2">Santoryu Master</span>
+        <span class="rank-step" data-rank-step="3">King of Hell</span>
+      </div>
+      <div class="stat-pills" aria-label="Task statistics">
+        <span class="stat-pill stat-total"><span aria-hidden="true">▤</span> Total <strong id="stat-total">0</strong></span>
+        <span class="stat-pill stat-completed"><span aria-hidden="true">✓</span> Completed <strong id="stat-completed">0</strong></span>
+        <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High Priority <strong id="stat-high">0</strong></span>
+      </div>
+    </section>
+      <section class="sidebar-section sidebar-stats" aria-labelledby="training-stats-heading">
+        <p class="sidebar-label" id="training-stats-heading">TRAINING LOG</p>
+        <div class="sidebar-stat"><span><span aria-hidden="true">🔥</span> Study streak</span><strong><span id="study-streak">0</span> days</strong></div>
+        <div class="sidebar-stat"><span><span aria-hidden="true">◷</span> Focus sessions today</span><strong id="sessions-today">0</strong></div>
+      </section>
+      <section class="stats-summary-card" aria-labelledby="completion-summary-heading">
+        <div><p class="eyebrow">QUEST SUMMARY</p><h3 id="completion-summary-heading">Completed tasks</h3><p>Completed quests contribute to your training rank and bounty.</p></div>
+        <strong><span id="stats-completed-summary">0</span><small> tasks</small></strong>
+      </section>
+    </section>
   </main>
   </div>
 </body>

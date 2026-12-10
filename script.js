@@ -4,6 +4,7 @@ const RANK_STORAGE_KEY = "todo-list-training-wins";
 const STUDY_STATS_KEY = "todo-list-study-stats";
 const SCRATCHPAD_KEY = "todo-list-scratchpad";
 const CALENDAR_EVENTS_KEY = "todo-list-calendar-events";
+const VIEW_SESSION_KEY = "todo-list-active-view";
 const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
@@ -48,6 +49,44 @@ const assignmentTitle = document.querySelector("#assignment-title");
 const assignmentType = document.querySelector("#assignment-type");
 const assignmentDate = document.querySelector("#assignment-date");
 const ASSIGNMENT_TYPES = ["assignment", "exam", "lab-record", "project"];
+const viewTabs = document.querySelectorAll("[data-view-target]");
+const appViews = document.querySelectorAll("[data-view]");
+const validViews = ["daily", "exam", "deadlines", "stats"];
+
+function storedView() {
+  try {
+    const view = sessionStorage.getItem(VIEW_SESSION_KEY);
+    return validViews.includes(view) ? view : "daily";
+  } catch {
+    return "daily";
+  }
+}
+
+function setActiveView(viewName) {
+  if (!validViews.includes(viewName)) return;
+  document.body.dataset.activeView = viewName;
+  viewTabs.forEach((tab) => {
+    const selected = tab.dataset.viewTarget === viewName;
+    tab.classList.toggle("is-active", selected);
+    tab.setAttribute("aria-current", selected ? "page" : "false");
+  });
+  appViews.forEach((view) => {
+    const selected = view.dataset.view === viewName;
+    view.hidden = !selected;
+    view.classList.toggle("is-active", selected);
+  });
+  try {
+    sessionStorage.setItem(VIEW_SESSION_KEY, viewName);
+  } catch {
+    // Keep view navigation available when session storage is unavailable.
+  }
+}
+
+viewTabs.forEach((tab) => tab.addEventListener("click", () => {
+  setActiveView(tab.dataset.viewTarget);
+  if (window.matchMedia("(max-width: 860px)").matches) setSidebarOpen(false);
+}));
+setActiveView(storedView());
 
 let tasks = loadTasks();
 let calendarEvents = loadCalendarEvents();
@@ -687,6 +726,7 @@ function renderRankStats() {
   document.querySelector("#stat-total").textContent = String(tasks.length);
   document.querySelector("#stat-completed").textContent = String(tasks.filter((task) => task.completed).length);
   document.querySelector("#stat-high").textContent = String(tasks.filter((task) => task.priority === "high").length);
+  document.querySelector("#stats-completed-summary").textContent = String(tasks.filter((task) => task.completed).length);
 }
 
 form.addEventListener("submit", (event) => {

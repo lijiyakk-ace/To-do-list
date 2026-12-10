@@ -71,6 +71,19 @@ button:disabled { cursor: default; }
 .sidebar-emblem { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid rgb(255 255 255 / 25%); border-radius: 13px; background: rgb(255 255 255 / 9%); color: #e1c196; font-size: 1.2rem; font-weight: 800; }
 .sidebar-heading .eyebrow { margin-bottom: 4px; color: var(--sidebar-muted); font-size: .57rem; }
 .sidebar-heading h2 { color: var(--sidebar-foreground); font-size: 1.02rem; }
+.view-navigation { display: grid; gap: 5px; margin-top: 23px; }
+.view-navigation > .sidebar-label { margin-bottom: 5px; }
+.view-tab { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 11px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--sidebar-muted); text-align: left; font-size: .79rem; font-weight: 650; }
+.view-tab:hover { background: rgb(255 255 255 / 7%); color: var(--sidebar-foreground); }
+.view-tab.is-active { border-color: rgb(212 163 115 / 35%); background: linear-gradient(100deg, rgb(212 163 115 / 19%), rgb(64 145 108 / 21%)); color: #fff; box-shadow: inset 3px 0 #d4a373; }
+.view-tab-icon { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: rgb(255 255 255 / 8%); color: #e2c092; font-size: .6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sidebar-subjects { margin-top: 24px; }
+.app-view[hidden] { display: none; }
+.app-view.is-active:not([hidden]) { animation: view-arrive .28s ease both; }
+@keyframes view-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+body[data-active-view="exam"] .sidebar-subjects,
+body[data-active-view="deadlines"] .sidebar-subjects,
+body[data-active-view="stats"] .sidebar-subjects { display: none; }
 .sidebar-section { margin-top: 22px; }
 .sidebar-label { display: block; margin: 0 0 9px 5px; color: var(--sidebar-muted); font-size: .61rem; font-weight: 800; letter-spacing: .13em; }
 .subject-menu { display: grid; gap: 4px; }
@@ -151,6 +164,18 @@ button:disabled { cursor: default; }
 .sidebar-toggle { display: none; }
 
 .dashboard { width: 100%; min-width: 0; margin: 0; padding: 23px clamp(18px, 2.5vw, 40px) 48px; }
+.view-intro { margin: 4px 0 22px; }
+.view-intro .eyebrow { margin-bottom: 7px; color: var(--forest); }
+.view-intro h2 { color: var(--moss); font-size: clamp(1.65rem, 3vw, 2.2rem); }
+.view-intro > p:last-child { margin: 7px 0 0; color: var(--muted-text); font-size: .9rem; }
+.compact-banner { min-height: 185px; padding: 19px 25px; border-radius: 19px; }
+.compact-banner .welcome-copy { padding: 0; }
+.compact-banner .welcome-copy h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.compact-banner .welcome-subtitle { margin-bottom: 10px; font-size: .84rem; }
+.compact-banner .mascot-message { margin-bottom: 9px; padding: 8px 12px; font-size: .79rem; }
+.compact-banner .motivate-button { padding: 7px 11px; font-size: .76rem; }
+.compact-banner .mascot-stage { width: clamp(135px, 18vw, 180px); margin: 0 8px 0 0; }
+.daily-subject-filters { display: none; }
 .assignment-tracker { margin: 0 0 20px; padding: 22px; border: 1px solid var(--card-border); border-radius: 18px; background: var(--card-background); box-shadow: 0 10px 30px rgb(27 67 50 / 7%); }
 .assignment-tracker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .assignment-tracker-heading .eyebrow { margin: 0 0 5px; }
@@ -162,6 +187,46 @@ button:disabled { cursor: default; }
 .assignment-submit { min-height: 42px; padding: 0 15px; white-space: nowrap; }
 .assignment-kind-badge { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid rgb(212 163 115 / 45%); border-radius: 999px; background: rgb(212 163 115 / 14%); color: #94673e; font-size: .67rem; font-weight: 700; }
 :root[data-theme="dark"] .assignment-kind-badge { color: #e8c294; }
+.deadlines-view-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, .82fr); align-items: start; gap: 18px; }
+.calendar-card { min-width: 0; padding: 23px; border: 1px solid #365443; border-radius: 18px; background: var(--sidebar-background); box-shadow: 0 12px 30px rgb(27 67 50 / 12%); color: var(--sidebar-foreground); }
+.calendar-card.calendar-section { padding-top: 23px; border-top: 1px solid #365443; }
+.calendar-card .calendar-day-spacer { min-height: 42px; }
+.calendar-card .calendar-day { min-height: 42px; font-size: .82rem; }
+.calendar-card .calendar-weekdays { font-size: .72rem; }
+.calendar-card .calendar-heading-row { margin-bottom: 13px; }
+.calendar-card .calendar-navigation > span { min-width: 115px; font-size: .84rem; }
+.calendar-card .calendar-nav-button { width: 32px; height: 32px; }
+.calendar-card .selected-day-panel { padding: 15px; }
+.calendar-card .calendar-event-form { grid-template-columns: 1fr; }
+.deadline-side-column { display: grid; gap: 16px; min-width: 0; }
+.deadline-side-column .assignment-tracker { margin: 0; }
+.deadline-side-column .assignment-form { grid-template-columns: minmax(0, 1fr); }
+.deadline-side-column .assignment-submit { width: 100%; }
+.stats-summary-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 16px; padding: 22px 25px; border: 1px solid var(--card-border); border-radius: 18px; background: var(--card-background); }
+.stats-summary-card h3 { margin: 0 0 6px; color: var(--page-text); font-size: 1.05rem; }
+.stats-summary-card p:not(.eyebrow) { margin: 0; color: var(--muted-text); font-size: .84rem; }
+.stats-summary-card > strong { color: var(--forest); font-size: 1.55rem; white-space: nowrap; }
+.stats-summary-card small { font-size: .75rem; font-weight: 650; }
+.sidebar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 0 0; }
+.sidebar-stats .sidebar-label { grid-column: 1 / -1; }
+.app-view .sidebar-stats .sidebar-label { color: var(--muted-text); }
+.app-view .sidebar-stat { border-color: var(--card-border); background: var(--card-background); }
+.app-view .sidebar-stat > span { color: var(--muted-text); }
+.app-view .sidebar-stat strong { color: var(--forest); }
+.exam-room-grid { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(300px, 1fr); align-items: stretch; gap: 20px; }
+.exam-sensei { display: grid; min-height: 390px; align-content: center; justify-items: center; padding: 24px; overflow: hidden; border: 1px solid #365443; border-radius: 20px; background: radial-gradient(ellipse at 50% 80%, #335c42, #1b4332 72%); }
+.exam-sensei img { width: min(100%, 300px); height: 300px; object-fit: contain; filter: drop-shadow(0 12px 10px rgb(0 0 0 / 24%)); animation: sensei-float 4.2s ease-in-out infinite; }
+.exam-sensei span { padding: 8px 13px; border: 1px solid rgb(212 163 115 / 34%); border-radius: 999px; background: rgb(10 33 21 / 45%); color: #f1d1a4; font-size: .76rem; font-weight: 750; letter-spacing: .04em; }
+.exam-room-grid .timer-card { display: flex; flex-direction: column; justify-content: center; }
+.exam-tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.exam-tools-grid > .sidebar-section { margin: 0; padding: 20px; border: 1px solid var(--card-border); border-radius: 17px; background: var(--card-background); }
+.exam-tools-grid .sidebar-label { margin-left: 0; }
+.exam-tools-grid .scratchpad-section textarea { min-height: 145px; border-color: var(--field-border); background: var(--field-background); color: var(--page-text); }
+.exam-tools-grid .scratchpad-section textarea::placeholder { color: var(--subtle-text); }
+.exam-tools-grid .scratchpad-status, .exam-tools-grid .ambience-status { color: var(--muted-text); }
+.exam-tools-grid .ambience-controls { max-width: 360px; }
+.exam-tools-grid .ambience-button { border-color: var(--field-border); background: var(--field-background); color: var(--page-text); }
+.exam-tools-grid .ambience-button.is-selected { border-color: #477553; background: #2d6a4f; color: #fff; }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
 .brand-lockup { display: flex; flex: 1; align-items: center; gap: 12px; }
 .brand-mark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #cadccc; border-radius: 14px; background: var(--soft-green); color: var(--moss); font-size: 1.25rem; font-weight: 800; }
@@ -312,6 +377,9 @@ input[type="text"], input[type="date"], select, input[type="search"] { min-width
 .timer-tip p { margin: 0; font-size: .72rem; line-height: 1.45; }
 
 @media (max-width: 900px) {
+  .exam-room-grid { grid-template-columns: minmax(0, 1fr); }
+  .exam-sensei { min-height: 300px; }
+  .exam-sensei img { height: 240px; }
   .assignment-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .assignment-submit { justify-self: start; }
   .workspace-grid { grid-template-columns: minmax(0, 1fr); }
@@ -336,6 +404,16 @@ input[type="text"], input[type="date"], select, input[type="search"] { min-width
 
 @media (max-width: 640px) {
   .dashboard { padding: 15px 13px 32px; }
+  .deadlines-view-grid, .exam-tools-grid { grid-template-columns: minmax(0, 1fr); }
+  .calendar-card, .assignment-tracker { padding: 18px 15px; }
+  .calendar-card .calendar-day-spacer { min-height: 36px; }
+  .calendar-card .calendar-day { min-height: 36px; }
+  .calendar-card .calendar-heading-row { align-items: flex-start; }
+  .calendar-card .calendar-navigation > span { min-width: 98px; }
+  .compact-banner { gap: 5px; padding: 19px 14px; }
+  .compact-banner .mascot-stage { width: 112px; min-width: 0; margin: 0; }
+  .compact-banner .welcome-copy { max-width: 68%; }
+  .compact-banner .welcome-copy h2 { font-size: 1.5rem; }
   .assignment-tracker { margin-bottom: 14px; padding: 18px 15px; }
   .assignment-form { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .assignment-submit { width: 100%; }
@@ -365,6 +443,11 @@ input[type="text"], input[type="date"], select, input[type="search"] { min-width
   .filter-button { padding-inline: 9px; }
   .view-controls { width: 100%; }
   .search-input { flex: 1; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-view.is-active:not([hidden]) { animation: none; }
+  .exam-sensei img { animation: none; }
 }
 
 @media (max-width: 390px) {
