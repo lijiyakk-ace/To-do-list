@@ -27,6 +27,48 @@
         </nav>
       </section>
 
+      <section class="sidebar-section calendar-section" aria-labelledby="calendar-heading">
+        <div class="calendar-heading-row">
+          <p class="sidebar-label" id="calendar-heading">DOJO DEADLINES</p>
+          <div class="calendar-navigation">
+            <button id="calendar-previous" class="calendar-nav-button" type="button" aria-label="Previous month">‹</button>
+            <span id="calendar-month" aria-live="polite"></span>
+            <button id="calendar-next" class="calendar-nav-button" type="button" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div id="deadline-calendar" class="deadline-calendar" role="group" aria-label="Monthly deadline calendar"></div>
+        <div id="selected-day-panel" class="selected-day-panel" hidden>
+          <div class="selected-day-heading">
+            <h3 id="selected-day-label"></h3>
+            <button id="close-selected-day" class="calendar-close-button" type="button" aria-label="Close selected date">×</button>
+          </div>
+          <p class="calendar-list-label">TASKS DUE</p>
+          <ul id="calendar-day-tasks" class="calendar-detail-list"></ul>
+          <p class="calendar-list-label">MILESTONES</p>
+          <ul id="calendar-day-events" class="calendar-detail-list"></ul>
+          <form id="calendar-event-form" class="calendar-event-form">
+            <label for="calendar-event-title">Add important date</label>
+            <input id="calendar-event-title" type="text" maxlength="80" placeholder="Milestone title" required>
+            <div class="calendar-event-controls">
+              <select id="calendar-event-type" aria-label="Milestone type">
+                <option value="submission">Submission</option>
+                <option value="exam">Exam</option>
+                <option value="reminder">Reminder</option>
+              </select>
+              <button type="submit">Save date</button>
+            </div>
+          </form>
+        </div>
+        <div class="calendar-legend" aria-hidden="true"><span><i class="task-legend-dot"></i>Task</span><span><i class="event-legend-dot"></i>Milestone</span></div>
+        <div class="upcoming-section">
+          <p class="calendar-list-label">UP NEXT</p>
+          <ul id="upcoming-deadlines" class="upcoming-deadlines"></ul>
+        </div>
+      </section>
+
       <section class="sidebar-section sidebar-stats" aria-labelledby="training-stats-heading">
         <p class="sidebar-label" id="training-stats-heading">TRAINING LOG</p>
         <div class="sidebar-stat"><span><span aria-hidden="true">🔥</span> Study streak</span><strong><span id="study-streak">0</span> days</strong></div>

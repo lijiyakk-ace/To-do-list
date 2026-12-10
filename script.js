@@ -3,6 +3,7 @@ const THEME_STORAGE_KEY = "todo-list-theme";
 const RANK_STORAGE_KEY = "todo-list-training-wins";
 const STUDY_STATS_KEY = "todo-list-study-stats";
 const SCRATCHPAD_KEY = "todo-list-scratchpad";
+const CALENDAR_EVENTS_KEY = "todo-list-calendar-events";
 const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
@@ -29,8 +30,25 @@ const ambienceButtons = document.querySelectorAll(".ambience-button");
 const ambienceStatus = document.querySelector("#ambience-status");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
 const sidebarBackdrop = document.querySelector("#sidebar-backdrop");
+const calendarGrid = document.querySelector("#deadline-calendar");
+const calendarMonth = document.querySelector("#calendar-month");
+const selectedDayPanel = document.querySelector("#selected-day-panel");
+const selectedDayLabel = document.querySelector("#selected-day-label");
+const calendarDayTasks = document.querySelector("#calendar-day-tasks");
+const calendarDayEvents = document.querySelector("#calendar-day-events");
+const calendarEventForm = document.querySelector("#calendar-event-form");
+const calendarEventTitle = document.querySelector("#calendar-event-title");
+const calendarEventType = document.querySelector("#calendar-event-type");
+const upcomingDeadlines = document.querySelector("#upcoming-deadlines");
+const calendarPrevious = document.querySelector("#calendar-previous");
+const calendarNext = document.querySelector("#calendar-next");
+const closeSelectedDay = document.querySelector("#close-selected-day");
 
 let tasks = loadTasks();
+let calendarEvents = loadCalendarEvents();
+let calendarViewDate = new Date();
+calendarViewDate.setDate(1);
+let selectedCalendarDate = "";
 let currentFilter = "all";
 let currentCategory = "all";
 let currentSort = "newest";
@@ -131,6 +149,239 @@ function renderSubjectCounts() {
     badge.textContent = String(category === "all" ? tasks.length : counts[category] || 0);
   });
 }
+
+function loadCalendarEvents() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CALENDAR_EVENTS_KEY) || "[]");
+    return Array.isArray(saved)
+      ? saved.filter((event) => event && typeof event.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(event.date)
+          && ["submission", "exam", "reminder"].includes(event.type))
+        .map((event) => ({
+          id: String(event.id ?? `${Date.now()}-${Math.random()}`),
+          title: event.title,
+          date: event.date,
+          type: event.type,
+        }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCalendarEvents() {
+  try {
+    localStorage.setItem(CALENDAR_EVENTS_KEY, JSON.stringify(calendarEvents));
+  } catch {
+    // Keep milestone edits for this session if storage is unavailable.
+  }
+}
+
+function formatCalendarDate(dateKey, options = { month: "short", day: "numeric" }) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, options);
+}
+
+function daysUntil(dateKey) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const today = new Date();
+  const dueUtc = Date.UTC(year, month - 1, day);
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((dueUtc - todayUtc) / 86_400_000);
+}
+
+function renderCalendar() {
+  const year = calendarViewDate.getFullYear();
+  const month = calendarViewDate.getMonth();
+  const today = localDateString();
+  const monthLabel = calendarViewDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  calendarMonth.textContent = monthLabel;
+  calendarGrid.replaceChildren();
+
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let index = 0; index < firstWeekday; index += 1) {
+    const spacer = document.createElement("span");
+    spacer.className = "calendar-day-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    calendarGrid.append(spacer);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const tasksDue = tasks.filter((task) => task.dueDate === dateKey);
+    const eventsDue = calendarEvents.filter((event) => event.date === dateKey);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "calendar-day";
+    if (dateKey === today) button.classList.add("is-today");
+    if (dateKey === selectedCalendarDate) button.classList.add("is-selected");
+    button.setAttribute("aria-pressed", String(dateKey === selectedCalendarDate));
+    const countsLabel = [
+      tasksDue.length ? `${tasksDue.length} task${tasksDue.length === 1 ? "" : "s"} due` : "",
+      eventsDue.length ? `${eventsDue.length} milestone${eventsDue.length === 1 ? "" : "s"}` : "",
+    ].filter(Boolean).join(" and ");
+    const dateLabel = formatCalendarDate(dateKey, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    button.setAttribute("aria-label", countsLabel ? `${dateLabel}, ${countsLabel}` : dateLabel);
+    const number = document.createElement("span");
+    number.className = "calendar-day-number";
+    number.textContent = String(day);
+    button.append(number);
+
+    if (tasksDue.length || eventsDue.length) {
+      const dots = document.createElement("span");
+      dots.className = "calendar-day-dots";
+      dots.setAttribute("aria-hidden", "true");
+      if (tasksDue.length) {
+        const taskDot = document.createElement("i");
+        taskDot.className = "calendar-dot task-dot";
+        dots.append(taskDot);
+      }
+      if (eventsDue.length) {
+        const eventDot = document.createElement("i");
+        eventDot.className = "calendar-dot event-dot";
+        dots.append(eventDot);
+      }
+      button.append(dots);
+    }
+    button.addEventListener("click", () => {
+      selectedCalendarDate = dateKey;
+      renderCalendar();
+    });
+    calendarGrid.append(button);
+  }
+
+  renderSelectedDay();
+  renderUpcomingDeadlines();
+}
+
+function renderSelectedDay() {
+  selectedDayPanel.hidden = !selectedCalendarDate;
+  if (!selectedCalendarDate) return;
+  selectedDayLabel.textContent = formatCalendarDate(selectedCalendarDate, {
+    weekday: "long", month: "short", day: "numeric",
+  });
+
+  calendarDayTasks.replaceChildren();
+  const tasksDue = tasks.filter((task) => task.dueDate === selectedCalendarDate);
+  if (!tasksDue.length) {
+    const empty = document.createElement("li");
+    empty.className = "calendar-empty-item";
+    empty.textContent = "No tasks due this day.";
+    calendarDayTasks.append(empty);
+  } else {
+    tasksDue.forEach((task) => {
+      const item = document.createElement("li");
+      item.className = `calendar-task-entry${task.completed ? " is-completed" : ""}`;
+      const title = document.createElement("span");
+      title.textContent = task.text;
+      const category = document.createElement("small");
+      category.textContent = task.category === "exam-prep" ? "Exam Prep" : task.category;
+      item.append(title, category);
+      calendarDayTasks.append(item);
+    });
+  }
+
+  calendarDayEvents.replaceChildren();
+  const eventsForDay = calendarEvents.filter((event) => event.date === selectedCalendarDate);
+  if (!eventsForDay.length) {
+    const empty = document.createElement("li");
+    empty.className = "calendar-empty-item";
+    empty.textContent = "No milestones marked.";
+    calendarDayEvents.append(empty);
+  } else {
+    eventsForDay.forEach((event) => {
+      const item = document.createElement("li");
+      item.className = "calendar-event-entry";
+      const detail = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = event.title;
+      const type = document.createElement("small");
+      type.textContent = event.type[0].toUpperCase() + event.type.slice(1);
+      detail.append(title, type);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "calendar-delete-event";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Delete ${event.title}`);
+      remove.addEventListener("click", () => {
+        calendarEvents = calendarEvents.filter((savedEvent) => savedEvent.id !== event.id);
+        saveCalendarEvents();
+        renderCalendar();
+      });
+      item.append(detail, remove);
+      calendarDayEvents.append(item);
+    });
+  }
+}
+
+function renderUpcomingDeadlines() {
+  upcomingDeadlines.replaceChildren();
+  const today = localDateString();
+  const upcoming = [
+    ...tasks
+      .filter((task) => !task.completed && task.dueDate && task.dueDate >= today)
+      .map((task) => ({ date: task.dueDate, title: task.text, type: "Task" })),
+    ...calendarEvents
+      .filter((event) => event.date >= today && ["submission", "exam"].includes(event.type))
+      .map((event) => ({ date: event.date, title: event.title, type: event.type })),
+  ].sort((left, right) => left.date.localeCompare(right.date) || left.title.localeCompare(right.title)).slice(0, 3);
+
+  if (!upcoming.length) {
+    const empty = document.createElement("li");
+    empty.className = "calendar-empty-item";
+    empty.textContent = "No upcoming deadlines.";
+    upcomingDeadlines.append(empty);
+    return;
+  }
+
+  upcoming.forEach((deadline) => {
+    const item = document.createElement("li");
+    item.className = "upcoming-deadline";
+    const detail = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = deadline.title;
+    const meta = document.createElement("small");
+    meta.textContent = `${deadline.type} · ${formatCalendarDate(deadline.date)}`;
+    detail.append(title, meta);
+    const days = daysUntil(deadline.date);
+    const countdown = document.createElement("span");
+    countdown.className = "deadline-countdown";
+    countdown.textContent = days === 0 ? "Due Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+    item.append(detail, countdown);
+    upcomingDeadlines.append(item);
+  });
+}
+
+calendarPrevious.addEventListener("click", () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+  selectedCalendarDate = "";
+  renderCalendar();
+});
+calendarNext.addEventListener("click", () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+  selectedCalendarDate = "";
+  renderCalendar();
+});
+closeSelectedDay.addEventListener("click", () => {
+  selectedCalendarDate = "";
+  renderCalendar();
+});
+calendarEventForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = calendarEventTitle.value.trim();
+  if (!selectedCalendarDate || !title) return;
+  calendarEvents.push({
+    id: `${Date.now()}-${Math.random()}`,
+    title,
+    date: selectedCalendarDate,
+    type: calendarEventType.value,
+  });
+  saveCalendarEvents();
+  calendarEventTitle.value = "";
+  calendarEventType.value = "submission";
+  renderCalendar();
+  calendarEventTitle.focus();
+});
 
 function loadTasks() {
   try {
@@ -323,6 +574,7 @@ function renderTasks() {
   clearCompletedButton.disabled = !tasks.some((task) => task.completed);
   renderRankStats();
   renderSubjectCounts();
+  renderCalendar();
 }
 
 function renderRankStats() {
