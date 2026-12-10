@@ -19,15 +19,12 @@ const mascot = document.querySelector("#study-mascot");
 const mascotFrame = document.querySelector("#mascot-frame");
 const mascotFallback = document.querySelector("#mascot-fallback");
 const mascotMessage = document.querySelector("#mascot-message");
-const bandanaStatus = document.querySelector("#bandana-status");
 const motivateButton = document.querySelector("#motivate-button");
 
 let tasks = loadTasks();
 let currentFilter = "all";
 let currentSort = "newest";
 let mascotResetTimeout;
-let bandanaTimeout;
-let focusBandanaActive = false;
 let taskCompletionActive = false;
 let taskCompletionTimeout;
 let avatarRequestId = 0;
@@ -158,7 +155,6 @@ function renderTasks() {
             ? "Enma drawn. High-priority training complete—your bounty grows."
             : "One task down. Keep your eyes on the path ahead.";
         setSenseiMood(allDone ? "mood-celebrating" : "mood-cheering", message);
-        if (task.priority === "high") tieBandanaForTask();
       } else {
         setSenseiMood("mood-ready", "No rush. Every small step still counts.");
       }
@@ -309,7 +305,6 @@ form.addEventListener("submit", (event) => {
   renderTasks();
   if (selectedPriority === "high") {
     setSenseiMood("mood-focused", "High-priority target spotted. Enma is ready.");
-    tieBandanaForTask();
   } else {
     setSenseiMood("mood-ready", "Task added. Keep your focus steady and your feet on the path.");
   }
@@ -428,24 +423,6 @@ function updateMascotImage() {
   preload.src = nextSource;
 }
 
-function tieBandanaForTask() {
-  window.clearTimeout(bandanaTimeout);
-  mascotFrame.classList.add("bandana-on");
-  bandanaStatus.textContent = "Bandana tied · high-priority focus";
-  if (!focusBandanaActive) {
-    bandanaTimeout = window.setTimeout(() => {
-      mascotFrame.classList.remove("bandana-on");
-      bandanaStatus.textContent = "Bandana: off duty";
-    }, 6000);
-  }
-}
-
-function releaseBandana() {
-  window.clearTimeout(bandanaTimeout);
-  mascotFrame.classList.remove("bandana-on");
-  bandanaStatus.textContent = "Bandana: off duty";
-}
-
 let timerRemaining = 25 * 60;
 let timerInterval = null;
 const timerDisplay = document.querySelector("#timer-display");
@@ -462,10 +439,7 @@ function updateTimerDisplay() {
 
 timerStart.addEventListener("click", () => {
   if (timerInterval || timerRemaining === 0) return;
-  focusBandanaActive = true;
-  tieBandanaForTask();
-  bandanaStatus.textContent = "Bandana tied · Pomodoro training";
-  setSenseiMood("mood-focused", "Bandana on. No distractions until this round is done.", 0);
+  setSenseiMood("mood-focused", "Focus round started. Keep your eyes on the goal.", 0);
   timerStatus.textContent = "You’re in focus mode. One step at a time.";
   timerStart.disabled = true;
   timerPause.disabled = false;
@@ -478,9 +452,7 @@ timerStart.addEventListener("click", () => {
       timerStart.disabled = true;
       timerPause.disabled = true;
       timerStatus.textContent = "Your focus session is complete. You did it! Take a little break.";
-      focusBandanaActive = false;
       setSenseiMood("mood-celebrating", "Focus round complete! You trained like a swordsman.");
-      bandanaTimeout = window.setTimeout(releaseBandana, 5000);
       updateMascotImage();
     }
   }, 1000);
@@ -502,12 +474,10 @@ timerReset.addEventListener("click", () => {
   timerInterval = null;
   timerRemaining = 25 * 60;
   updateMascotImage();
-  focusBandanaActive = false;
-  releaseBandana();
   updateTimerDisplay();
   timerStart.disabled = false;
   timerPause.disabled = true;
-  timerStatus.textContent = "Ready? Tie the bandana and begin.";
+  timerStatus.textContent = "Ready for a 25-minute focus round?";
   setSenseiMood("mood-ready", "Don’t get lost on the way to your study goals!", 0);
 });
 

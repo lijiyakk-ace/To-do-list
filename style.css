@@ -87,16 +87,9 @@ h2 { margin-bottom: 0; letter-spacing: -.035em; }
 .mascot-fallback[hidden] { display: none; }
 .mascot-frame.has-fallback .study-mascot { display: none; }
 .mascot-frame.has-fallback .mascot-fallback { display: block; }
-.mascot-fallback .bandana { display: none; }
 .mascot-fallback.mood-cheering, .mascot-fallback.mood-celebrating { animation: sensei-float 4.2s ease-in-out infinite, sensei-hop .5s ease-in-out 2; }
-.mascot-frame.bandana-on { border-color: var(--gold); box-shadow: 0 0 0 4px rgb(212 163 115 / 24%), 0 10px 25px rgb(27 67 50 / 19%); }
-.mascot-frame.bandana-on::after { position: absolute; z-index: 2; top: 30%; left: 33%; width: 37%; height: 8%; transform: rotate(-4deg); border: 2px solid #102e23; border-radius: 5px; background: #1b4332; box-shadow: 0 2px 4px rgb(16 46 35 / 24%); content: ""; animation: bandana-tie .38s ease-out both; }
-.mascot-frame.bandana-on::before { position: absolute; z-index: 2; top: 26%; left: 63%; width: 15%; height: 13%; transform: rotate(16deg); border: 2px solid #102e23; border-radius: 3px 8px 3px 3px; background: #1b4332; clip-path: polygon(0 0, 100% 18%, 66% 100%, 12% 72%); content: ""; animation: bandana-tie .38s ease-out both; }
 .study-mascot.mood-focused { filter: drop-shadow(0 0 9px rgb(212 163 115 / 55%)); }
 .study-mascot.mood-cheering, .study-mascot.mood-celebrating { animation: sensei-float 4.2s ease-in-out infinite, sensei-hop .5s ease-in-out 2; }
-.bandana-status { position: absolute; right: 18px; bottom: 12px; padding: 5px 9px; border: 1px solid #d5e2d4; border-radius: 999px; background: rgb(255 254 250 / 82%); color: var(--muted-text); font-size: .68rem; font-weight: 650; }
-:root[data-theme="dark"] .bandana-status { border-color: #4c6351; background: #202a23; }
-@keyframes bandana-tie { from { opacity: 0; transform: translateY(-11px) scale(.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes sensei-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes sensei-hop { 50% { transform: translateY(-6px) rotate(-1deg); } }
 @keyframes glint { to { opacity: .45; transform: scale(1.08); } }
@@ -238,7 +231,6 @@ input[type="text"], input[type="date"], select, input[type="search"] { min-width
   .welcome-subtitle { font-size: .82rem; }
   .mascot-message { padding: 9px 11px; font-size: .76rem; }
   .mascot-frame { width: 32%; min-width: 104px; margin: 0 -4px 0 0; border-width: 6px; }
-  .bandana-status { right: 10px; bottom: 7px; font-size: .61rem; }
   .progress-card, .task-panel { padding: 19px 16px; }
   .progress-card { margin-top: 13px; }
   .workspace-grid { gap: 13px; margin-top: 13px; }
