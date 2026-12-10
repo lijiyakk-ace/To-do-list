@@ -17,6 +17,7 @@ const sortSelect = document.querySelector("#task-sort");
 const themeToggle = document.querySelector("#theme-toggle");
 const mascot = document.querySelector("#study-mascot");
 const mascotFrame = document.querySelector("#mascot-frame");
+const mascotFallback = document.querySelector("#mascot-fallback");
 const mascotMessage = document.querySelector("#mascot-message");
 const bandanaStatus = document.querySelector("#bandana-status");
 const motivateButton = document.querySelector("#motivate-button");
@@ -27,6 +28,9 @@ let currentSort = "newest";
 let mascotResetTimeout;
 let bandanaTimeout;
 let focusBandanaActive = false;
+let taskCompletionActive = false;
+let taskCompletionTimeout;
+let avatarRequestId = 0;
 let trainingWins = loadTrainingWins();
 
 const studyRanks = [
@@ -133,9 +137,19 @@ function renderTasks() {
       if (task.completed) {
         trainingWins += 1;
         saveTrainingWins();
+        taskCompletionActive = true;
+        window.clearTimeout(taskCompletionTimeout);
+        taskCompletionTimeout = window.setTimeout(() => {
+          taskCompletionActive = false;
+          updateMascotImage();
+        }, 5000);
+      } else {
+        taskCompletionActive = false;
+        window.clearTimeout(taskCompletionTimeout);
       }
       saveTasks();
       renderTasks();
+      updateMascotImage();
       if (task.completed) {
         const allDone = tasks.length > 0 && tasks.every((savedTask) => savedTask.completed);
         const message = allDone
@@ -370,6 +384,8 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
   mascot.classList.add(mood);
   mascotFrame.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
   mascotFrame.classList.add(mood);
+  mascotFallback.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
+  mascotFallback.classList.add(mood);
   mascotMessage.textContent = message;
   if (resetAfter > 0) {
     mascotResetTimeout = window.setTimeout(() => {
@@ -381,6 +397,35 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
       }
     }, resetAfter);
   }
+}
+
+function showMascotFallback() {
+  if (mascotFrame.classList.contains("has-fallback")) return;
+  mascotFrame.classList.add("has-fallback");
+  mascot.hidden = true;
+  mascotFallback.hidden = false;
+}
+
+mascot.addEventListener("error", showMascotFallback, { once: true });
+
+function updateMascotImage() {
+  if (mascotFrame.classList.contains("has-fallback")) return;
+  const nextSource = timerInterval || taskCompletionActive ? "zoro-study.png" : "zoro-sleep.png";
+  if (mascot.getAttribute("src") === nextSource) return;
+
+  const requestId = ++avatarRequestId;
+  const preload = new Image();
+  preload.onload = () => {
+    if (requestId !== avatarRequestId || mascotFrame.classList.contains("has-fallback")) return;
+    mascot.classList.add("is-switching");
+    window.setTimeout(() => {
+      if (requestId !== avatarRequestId || mascotFrame.classList.contains("has-fallback")) return;
+      mascot.src = nextSource;
+      window.requestAnimationFrame(() => mascot.classList.remove("is-switching"));
+    }, 90);
+  };
+  preload.onerror = showMascotFallback;
+  preload.src = nextSource;
 }
 
 function tieBandanaForTask() {
@@ -436,14 +481,17 @@ timerStart.addEventListener("click", () => {
       focusBandanaActive = false;
       setSenseiMood("mood-celebrating", "Focus round complete! You trained like a swordsman.");
       bandanaTimeout = window.setTimeout(releaseBandana, 5000);
+      updateMascotImage();
     }
   }, 1000);
+  updateMascotImage();
 });
 
 timerPause.addEventListener("click", () => {
   if (!timerInterval) return;
   window.clearInterval(timerInterval);
   timerInterval = null;
+  updateMascotImage();
   timerStart.disabled = false;
   timerPause.disabled = true;
   timerStatus.textContent = "Paused. Your focus session will be here when you’re ready.";
@@ -453,6 +501,7 @@ timerReset.addEventListener("click", () => {
   window.clearInterval(timerInterval);
   timerInterval = null;
   timerRemaining = 25 * 60;
+  updateMascotImage();
   focusBandanaActive = false;
   releaseBandana();
   updateTimerDisplay();
