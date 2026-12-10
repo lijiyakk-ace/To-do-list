@@ -8,9 +8,14 @@ const emptyMessage = document.querySelector("#empty-message");
 const filterButtons = document.querySelectorAll(".filter-button");
 const itemsLeft = document.querySelector("#items-left");
 const clearCompletedButton = document.querySelector("#clear-completed");
+const searchInput = document.querySelector("#task-search");
+const sortSelect = document.querySelector("#task-sort");
+const themeToggle = document.querySelector("#theme-toggle");
+const THEME_STORAGE_KEY = "todo-list-theme";
 
 let tasks = loadTasks();
 let currentFilter = "all";
+let currentSort = "newest";
 
 function loadTasks() {
   try {
@@ -22,6 +27,9 @@ function loadTasks() {
           completed: Boolean(task.completed),
           priority: ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium",
           dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
+          createdAt: Number.isFinite(Number(task.createdAt))
+            ? Number(task.createdAt)
+            : (Number.parseInt(String(task.id), 10) || 0),
         }))
       : [];
   } catch {
@@ -35,11 +43,28 @@ function saveTasks() {
 
 function renderTasks() {
   taskList.replaceChildren();
-  const visibleTasks = tasks.filter((task) => {
-    if (currentFilter === "active") return !task.completed;
-    if (currentFilter === "completed") return task.completed;
-    return true;
-  });
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  const visibleTasks = tasks
+    .filter((task) => {
+      if (currentFilter === "active" && task.completed) return false;
+      if (currentFilter === "completed" && !task.completed) return false;
+      return task.text.toLocaleLowerCase().includes(query);
+    })
+    .map((task, index) => ({ task, index }))
+    .sort((left, right) => {
+      const a = left.task;
+      const b = right.task;
+      if (currentSort === "due-date") {
+        if (!a.dueDate && b.dueDate) return 1;
+        if (a.dueDate && !b.dueDate) return -1;
+        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+      } else if (currentSort === "priority") {
+        const rank = { high: 0, medium: 1, low: 2 };
+        if (rank[a.priority] !== rank[b.priority]) return rank[a.priority] - rank[b.priority];
+      }
+      return (b.createdAt - a.createdAt) || (left.index - right.index);
+    })
+    .map(({ task }) => task);
 
   for (const task of visibleTasks) {
     const item = document.createElement("li");
@@ -131,7 +156,7 @@ function renderTasks() {
   emptyMessage.hidden = visibleTasks.length > 0;
   emptyMessage.textContent = tasks.length === 0
     ? "No tasks yet. Add one above to get started."
-    : "No tasks in this view.";
+    : "No tasks match this search or filter.";
 
   const activeCount = tasks.filter((task) => !task.completed).length;
   itemsLeft.textContent = `${activeCount} ${activeCount === 1 ? "item" : "items"} left`;
@@ -148,6 +173,7 @@ form.addEventListener("submit", (event) => {
     completed: false,
     priority: priorityInput.value,
     dueDate: dueDateInput.value,
+    createdAt: Date.now(),
   });
   saveTasks();
   input.value = "";
@@ -179,6 +205,37 @@ clearCompletedButton.addEventListener("click", () => {
   tasks = tasks.filter((task) => !task.completed);
   saveTasks();
   renderTasks();
+});
+
+searchInput.addEventListener("input", renderTasks);
+sortSelect.addEventListener("change", () => {
+  currentSort = sortSelect.value;
+  renderTasks();
+});
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+}
+
+let savedTheme = "light";
+try {
+  savedTheme = localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+} catch {
+  savedTheme = "light";
+}
+applyTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // Keep the theme toggle working for this session if storage is unavailable.
+  }
 });
 
 renderTasks();
