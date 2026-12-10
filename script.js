@@ -1,5 +1,6 @@
 const STORAGE_KEY = "todo-list-tasks";
 const THEME_STORAGE_KEY = "todo-list-theme";
+const RANK_STORAGE_KEY = "todo-list-training-wins";
 const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
@@ -16,12 +17,43 @@ const sortSelect = document.querySelector("#task-sort");
 const themeToggle = document.querySelector("#theme-toggle");
 const mascot = document.querySelector("#study-mascot");
 const mascotMessage = document.querySelector("#mascot-message");
+const bandanaStatus = document.querySelector("#bandana-status");
 const motivateButton = document.querySelector("#motivate-button");
 
 let tasks = loadTasks();
 let currentFilter = "all";
 let currentSort = "newest";
 let mascotResetTimeout;
+let bandanaTimeout;
+let focusBandanaActive = false;
+let trainingWins = loadTrainingWins();
+
+const studyRanks = [
+  { name: "East Blue Rookie", threshold: 0 },
+  { name: "Pirate Hunter", threshold: 5 },
+  { name: "Santoryu Master", threshold: 15 },
+  { name: "King of Hell", threshold: 30 },
+];
+
+function loadTrainingWins() {
+  try {
+    const savedWins = localStorage.getItem(RANK_STORAGE_KEY);
+    if (savedWins !== null) return Math.max(0, Number.parseInt(savedWins, 10) || 0);
+    const initialWins = tasks.filter((task) => task.completed).length;
+    localStorage.setItem(RANK_STORAGE_KEY, String(initialWins));
+    return initialWins;
+  } catch {
+    return tasks.filter((task) => task.completed).length;
+  }
+}
+
+function saveTrainingWins() {
+  try {
+    localStorage.setItem(RANK_STORAGE_KEY, String(trainingWins));
+  } catch {
+    // Keep rank progress for this session if storage is unavailable.
+  }
+}
 
 function loadTasks() {
   try {
@@ -97,15 +129,23 @@ function renderTasks() {
     checkbox.addEventListener("change", () => {
       task.completed = checkbox.checked;
       task.completedAt = task.completed ? Date.now() : null;
+      if (task.completed) {
+        trainingWins += 1;
+        saveTrainingWins();
+      }
       saveTasks();
       renderTasks();
       if (task.completed) {
         const allDone = tasks.length > 0 && tasks.every((savedTask) => savedTask.completed);
-        setMascotMood(allDone ? "celebrating" : "cheering", allDone
-          ? "Look at you go! Every task is done. You deserve a happy little break!"
-          : "One task down! Take a breath and celebrate that progress.");
+        const message = allDone
+          ? "Nothing happened... except you crushed all your tasks!"
+          : task.priority === "high"
+            ? "Enma drawn. High-priority training complete—your bounty grows."
+            : "One task down. Keep your eyes on the path ahead.";
+        setSenseiMood(allDone ? "mood-celebrating" : "mood-cheering", message);
+        if (task.priority === "high") tieBandanaForTask();
       } else {
-        setMascotMood("happy", "No rush. Every small step still counts.");
+        setSenseiMood("mood-ready", "No rush. Every small step still counts.");
       }
     });
 
@@ -155,7 +195,8 @@ function renderTasks() {
 
     const priority = document.createElement("span");
     priority.className = `priority-badge priority-${task.priority}`;
-    priority.textContent = `${task.priority[0].toUpperCase()}${task.priority.slice(1)}`;
+    const swordTier = { low: "Wooden Shinai", medium: "Wado Ichimonji", high: "Enma" };
+    priority.textContent = `${swordTier[task.priority]} · ${task.priority[0].toUpperCase()}${task.priority.slice(1)}`;
     metadata.append(priority);
 
     if (task.dueDate) {
@@ -193,22 +234,32 @@ function renderTasks() {
   const activeCount = tasks.filter((task) => !task.completed).length;
   itemsLeft.textContent = `${activeCount} ${activeCount === 1 ? "item" : "items"} left`;
   clearCompletedButton.disabled = !tasks.some((task) => task.completed);
-  renderStats();
+  renderRankStats();
 }
 
-function renderStats() {
-  const today = localDateString();
-  const todaysTasks = tasks.filter((task) => task.dueDate === today || localDateString(new Date(task.createdAt)) === today);
-  const completedToday = todaysTasks.filter((task) => task.completed).length;
-  const progress = todaysTasks.length ? Math.round((completedToday / todaysTasks.length) * 100) : 0;
+function renderRankStats() {
+  const rankIndex = studyRanks.reduce((current, rank, index) => trainingWins >= rank.threshold ? index : current, 0);
+  const rank = studyRanks[rankIndex];
+  const nextRank = studyRanks[rankIndex + 1];
+  const rankStart = rank.threshold;
+  const progress = nextRank
+    ? Math.min(100, Math.round(((trainingWins - rankStart) / (nextRank.threshold - rankStart)) * 100))
+    : 100;
   const progressTrack = document.querySelector(".progress-track");
 
-  document.querySelector("#progress-percent").textContent = `${progress}%`;
+  document.querySelector("#rank-name").textContent = rank.name;
+  document.querySelector("#rank-next").textContent = nextRank ? `Next: ${nextRank.name}` : "Final rank achieved";
+  document.querySelector("#bounty-value").textContent = new Intl.NumberFormat().format(trainingWins * 100_000);
   document.querySelector("#progress-fill").style.width = `${progress}%`;
   progressTrack.setAttribute("aria-valuenow", String(progress));
-  document.querySelector("#progress-caption").textContent = todaysTasks.length
-    ? `${completedToday} of ${todaysTasks.length} task${todaysTasks.length === 1 ? "" : "s"} for today completed.`
-    : "No tasks planned for today yet. Add a task or set today as its due date.";
+  document.querySelector("#progress-caption").textContent = nextRank
+    ? `${trainingWins - rankStart} of ${nextRank.threshold - rankStart} training wins toward ${nextRank.name}.`
+    : "You reached the summit. Keep training to grow your bounty.";
+  document.querySelectorAll("[data-rank-step]").forEach((step) => {
+    const stepIndex = Number(step.dataset.rankStep);
+    step.classList.toggle("is-reached", stepIndex <= rankIndex);
+    step.classList.toggle("is-current", stepIndex === rankIndex);
+  });
   document.querySelector("#stat-total").textContent = String(tasks.length);
   document.querySelector("#stat-completed").textContent = String(tasks.filter((task) => task.completed).length);
   document.querySelector("#stat-high").textContent = String(tasks.filter((task) => task.priority === "high").length);
@@ -218,11 +269,12 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = input.value.trim();
   if (!text) return;
+  const selectedPriority = priorityInput.value;
   tasks.push({
     id: `${Date.now()}-${Math.random()}`,
     text,
     completed: false,
-    priority: priorityInput.value,
+    priority: selectedPriority,
     dueDate: dueDateInput.value,
     category: categoryInput.value,
     createdAt: Date.now(),
@@ -240,7 +292,12 @@ form.addEventListener("submit", (event) => {
     button.setAttribute("aria-pressed", String(selected));
   });
   renderTasks();
-  setMascotMood("happy", "Nice! Your task is on the list. You’re already making progress.");
+  if (selectedPriority === "high") {
+    setSenseiMood("mood-focused", "High-priority target spotted. Enma is ready.");
+    tieBandanaForTask();
+  } else {
+    setSenseiMood("mood-ready", "Task added. Keep your focus steady and your feet on the path.");
+  }
   input.focus();
 });
 
@@ -294,33 +351,51 @@ themeToggle.addEventListener("click", () => {
 });
 
 const studyQuotes = [
-  "You don’t have to be perfect. Just begin.",
-  "A little progress each day adds up to big results.",
-  "Focus on the next small step. You can do that.",
-  "Your future self is already proud of you for showing up.",
-  "Take it one page, one problem, one breath at a time.",
+  "Scars on the back are a swordsman’s shame—finish your syllabus!",
+  "Don’t get lost on the way to your study goals!",
+  "Nothing happened... except you crushed all your tasks!",
+  "Three swords, one goal. Take the next step.",
+  "Your training is paying off. Keep going, one task at a time.",
 ];
 let quoteIndex = -1;
 motivateButton.addEventListener("click", () => {
   quoteIndex = (quoteIndex + 1) % studyQuotes.length;
-  setMascotMood("cheering", studyQuotes[quoteIndex], 0);
+  setSenseiMood("mood-cheering", studyQuotes[quoteIndex]);
 });
 
-function setMascotMood(mood, message, resetAfter = 5000) {
+function setSenseiMood(mood, message, resetAfter = 5000) {
   window.clearTimeout(mascotResetTimeout);
-  mascot.classList.remove("mood-happy", "mood-cheering", "mood-celebrating");
-  mascot.classList.add(`mood-${mood}`);
+  mascot.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
+  mascot.classList.add(mood);
   mascotMessage.textContent = message;
   if (resetAfter > 0) {
     mascotResetTimeout = window.setTimeout(() => {
       const allDone = tasks.length > 0 && tasks.every((task) => task.completed);
       if (allDone) {
-        setMascotMood("celebrating", "All done! Take a moment to feel proud.", 0);
+        setSenseiMood("mood-celebrating", "Nothing happened... except you crushed all your tasks!", 0);
       } else {
-        setMascotMood("happy", "Ready when you are! Pick one thing and let’s begin.", 0);
+        setSenseiMood("mood-ready", "Don’t get lost on the way to your study goals!", 0);
       }
     }, resetAfter);
   }
+}
+
+function tieBandanaForTask() {
+  window.clearTimeout(bandanaTimeout);
+  mascot.classList.add("bandana-on");
+  bandanaStatus.textContent = "Bandana tied · high-priority focus";
+  if (!focusBandanaActive) {
+    bandanaTimeout = window.setTimeout(() => {
+      mascot.classList.remove("bandana-on");
+      bandanaStatus.textContent = "Bandana: off duty";
+    }, 6000);
+  }
+}
+
+function releaseBandana() {
+  window.clearTimeout(bandanaTimeout);
+  mascot.classList.remove("bandana-on");
+  bandanaStatus.textContent = "Bandana: off duty";
 }
 
 let timerRemaining = 25 * 60;
@@ -339,6 +414,10 @@ function updateTimerDisplay() {
 
 timerStart.addEventListener("click", () => {
   if (timerInterval || timerRemaining === 0) return;
+  focusBandanaActive = true;
+  tieBandanaForTask();
+  bandanaStatus.textContent = "Bandana tied · Pomodoro training";
+  setSenseiMood("mood-focused", "Bandana on. No distractions until this round is done.", 0);
   timerStatus.textContent = "You’re in focus mode. One step at a time.";
   timerStart.disabled = true;
   timerPause.disabled = false;
@@ -351,7 +430,9 @@ timerStart.addEventListener("click", () => {
       timerStart.disabled = true;
       timerPause.disabled = true;
       timerStatus.textContent = "Your focus session is complete. You did it! Take a little break.";
-      setMascotMood("celebrating", "Focus session complete! I’m so proud of you.");
+      focusBandanaActive = false;
+      setSenseiMood("mood-celebrating", "Focus round complete! You trained like a swordsman.");
+      bandanaTimeout = window.setTimeout(releaseBandana, 5000);
     }
   }, 1000);
 });
@@ -369,14 +450,17 @@ timerReset.addEventListener("click", () => {
   window.clearInterval(timerInterval);
   timerInterval = null;
   timerRemaining = 25 * 60;
+  focusBandanaActive = false;
+  releaseBandana();
   updateTimerDisplay();
   timerStart.disabled = false;
   timerPause.disabled = true;
-  timerStatus.textContent = "Ready for a 25-minute focus session?";
+  timerStatus.textContent = "Ready? Tie the bandana and begin.";
+  setSenseiMood("mood-ready", "Don’t get lost on the way to your study goals!", 0);
 });
 
 updateTimerDisplay();
 renderTasks();
 if (tasks.length > 0 && tasks.every((task) => task.completed)) {
-  setMascotMood("celebrating", "All done! Take a moment to feel proud.", 0);
+  setSenseiMood("mood-celebrating", "Nothing happened... except you crushed all your tasks!", 0);
 }

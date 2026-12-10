@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2f5fb">
-  <title>Student Study Dashboard</title>
+  <meta name="theme-color" content="#f4f7f2">
+  <title>Three-Sword Study Dojo</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -12,74 +12,92 @@
   <main class="dashboard">
     <header class="page-header">
       <div class="brand-lockup">
-        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-mark" aria-hidden="true">三</span>
         <div>
-          <p class="eyebrow">YOUR LITTLE STUDY SPACE</p>
-          <h1>Study dashboard</h1>
+          <p class="eyebrow">FOCUS. TRAIN. REPEAT.</p>
+          <h1>Three-Sword Study Dojo</h1>
         </div>
       </div>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
     </header>
 
-    <section class="welcome-banner" aria-label="Study buddy">
+    <section class="welcome-banner" aria-label="Zoro study sensei">
       <div class="welcome-copy">
-        <p class="eyebrow">A FRESH PAGE, A FRESH START</p>
-        <h2>You’ve got this.</h2>
-        <p class="welcome-subtitle">Small steps make big study days.</p>
-        <div class="mascot-message" id="mascot-message" role="status" aria-live="polite">Ready when you are! Pick one thing and let’s begin.</div>
-        <button id="motivate-button" class="motivate-button" type="button"><span aria-hidden="true">✧</span> Motivate Me</button>
+        <p class="eyebrow">YOUR STUDY JOURNEY STARTS HERE</p>
+        <h2>Sharpen your focus.</h2>
+        <p class="welcome-subtitle">One task at a time. No wandering off course.</p>
+        <div class="mascot-message" id="mascot-message" role="status" aria-live="polite">Don’t get lost on the way to your study goals!</div>
+        <button id="motivate-button" class="motivate-button" type="button"><span aria-hidden="true">✦</span> Train / Motivate</button>
       </div>
-      <svg id="study-mascot" class="study-mascot mood-happy" viewBox="0 0 220 190" role="img" aria-labelledby="mascot-title mascot-desc">
-        <title id="mascot-title">Your study buddy</title>
-        <desc id="mascot-desc">A cheerful little owl wearing a graduation cap and holding a book.</desc>
-        <ellipse cx="111" cy="172" rx="77" ry="11" fill="#d8d9f4" opacity=".58" />
-        <path d="M50 86 42 39c-1-7 7-11 12-6l29 25m79 28 10-47c2-7-6-12-11-7l-31 27" fill="#8b8ce0" stroke="#6c70c1" stroke-width="4" stroke-linejoin="round" />
-        <path class="mascot-body" d="M45 113c0-38 27-68 65-68s65 30 65 68v23c0 18-15 31-34 31H79c-19 0-34-13-34-31z" fill="#a8a4ee" stroke="#7777c8" stroke-width="4" />
-        <ellipse cx="110" cy="111" rx="48" ry="43" fill="#f8f3ff" />
-        <g class="eyes-open" fill="#34354c">
-          <ellipse cx="91" cy="103" rx="6" ry="9" />
-          <ellipse cx="129" cy="103" rx="6" ry="9" />
-          <circle cx="93" cy="100" r="2" fill="#fff" />
-          <circle cx="131" cy="100" r="2" fill="#fff" />
+      <svg id="study-mascot" class="study-mascot mood-ready" viewBox="0 0 240 230" role="img" aria-labelledby="mascot-title mascot-desc">
+        <title id="mascot-title">Chibi swordsman study sensei</title>
+        <desc id="mascot-desc">A cute swordsman with spiky moss-green hair, a green waist sash, and three miniature swords. His dark green bandana appears when it is time to focus.</desc>
+        <ellipse cx="119" cy="214" rx="81" ry="10" fill="#d7e1d6" />
+        <path d="M79 158 68 198q-2 8 7 10h35l7-45m18-5 8 43q1 8 10 7l27-5-12-54" fill="#2e3531" stroke="#19211d" stroke-width="4" stroke-linejoin="round" />
+        <path d="M74 131q4-19 23-22h46q21 4 25 25l-8 49H80z" fill="#f3f0e7" stroke="#34483b" stroke-width="4" stroke-linejoin="round" />
+        <path d="m84 127 35 31 35-31 6 51H80z" fill="#dce6d8" stroke="#34483b" stroke-width="3" stroke-linejoin="round" />
+        <path d="M78 160q42 10 84 0v18q-42 12-84 0z" fill="#34734d" stroke="#1b4332" stroke-width="3" />
+        <path d="M84 166q35 9 71 0m-71 7q35 9 71 0" fill="none" stroke="#76a77f" stroke-width="2" />
+        <path d="M78 125q-17 10-23 31l13 8 18-19m64-20q18 8 25 27l-12 9-18-14" fill="#f3f0e7" stroke="#34483b" stroke-width="4" stroke-linejoin="round" />
+        <path d="m58 151 10 8m92-10-10 10" stroke="#efc795" stroke-width="7" stroke-linecap="round" />
+        <path d="M94 71q0-8 8-8h37q9 0 9 9v15H94z" fill="#efc795" />
+        <circle cx="84" cy="95" r="8" fill="#efc795" stroke="#b98255" stroke-width="2" />
+        <circle cx="158" cy="95" r="8" fill="#efc795" stroke="#b98255" stroke-width="2" />
+        <ellipse cx="121" cy="98" rx="39" ry="43" fill="#f1c99e" stroke="#8c654b" stroke-width="3" />
+        <path d="M82 94 77 70l17 7-3-21 18 13 7-25 12 24 18-17-2 24 18-8-7 28q-7-17-20-21-28 14-53-1-7 7-12 21z" fill="#456b3f" stroke="#284a34" stroke-width="4" stroke-linejoin="round" />
+        <path d="M99 99h10m23 0h10" stroke="#292e2a" stroke-width="4" stroke-linecap="round" />
+        <path d="M101 95v8m0-5-6 5m39-8v8m0-5 6 5" stroke="#b2674c" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M111 117q10 6 20 0" fill="none" stroke="#754f3e" stroke-width="3" stroke-linecap="round" />
+        <path d="M89 88q8-5 16-2m21 0q8-3 16 2" fill="none" stroke="#354033" stroke-width="3" stroke-linecap="round" />
+        <g class="bandana">
+          <path d="M83 87q38 11 76-1l-3-12q-36 10-71 0z" fill="#1b4332" stroke="#102e23" stroke-width="3" />
+          <path d="m155 79 22-13-5 20 14 9-29-2" fill="#1b4332" stroke="#102e23" stroke-width="3" stroke-linejoin="round" />
+          <path d="M92 82q29 7 57 0" fill="none" stroke="#4b8d62" stroke-width="2" />
         </g>
-        <g class="eyes-happy" fill="none" stroke="#34354c" stroke-width="4" stroke-linecap="round">
-          <path d="M83 104q8-10 16 0m22 0q8-10 16 0" />
+        <g class="swords" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m153 151 57 35" stroke="#53665a" stroke-width="8" />
+          <path d="m158 147 57 35" stroke="#d6d3c8" stroke-width="5" />
+          <path d="m150 156 10-13m-4 19 10-13" stroke="#c9954f" stroke-width="4" />
+          <path d="m149 161 43 50" stroke="#53665a" stroke-width="7" />
+          <path d="m154 158 43 50" stroke="#d6d3c8" stroke-width="4" />
+          <path d="m145 166 13-9m-5 15 13-9" stroke="#c9954f" stroke-width="4" />
+          <path d="m142 158 65-12" stroke="#53665a" stroke-width="7" />
+          <path d="m143 155 64-12" stroke="#d6d3c8" stroke-width="4" />
+          <path d="m140 152 2 13m8-14 2 13" stroke="#c9954f" stroke-width="4" />
         </g>
-        <path d="m105 114 6 7 6-7-6-5z" fill="#f0a95e" />
-        <path class="mascot-mouth" d="M101 128q10 9 20 0" fill="none" stroke="#59577e" stroke-width="3" stroke-linecap="round" />
-        <ellipse class="mouth-open" cx="111" cy="130" rx="7" ry="9" fill="#59577e" />
-        <path d="m87 150-8 12m53-12 8 12" stroke="#f0a95e" stroke-width="6" stroke-linecap="round" />
-        <path d="M76 151q35-15 70 0v16H76z" fill="#fcfcff" stroke="#c9c9e8" stroke-width="3" />
-        <path d="M111 150v17" stroke="#c9c9e8" stroke-width="2" />
-        <path d="m73 51 3-29q1-7 7-4l27 12 28-12q7-3 8 5l2 28" fill="#6669b8" stroke="#55599f" stroke-width="4" stroke-linejoin="round" />
-        <path d="M105 30h42" stroke="#f4c978" stroke-width="5" stroke-linecap="round" />
-        <circle cx="151" cy="31" r="5" fill="#f4c978" />
-        <g class="celebration-sparkles" fill="#f4bd61">
-          <path d="m33 78 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm155 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
-          <path d="m42 127 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e78d9a" />
-        </g>
-        <g class="cheer-lines" fill="none" stroke="#edaa62" stroke-width="4" stroke-linecap="round">
-          <path d="m27 109-8-3m12 15-7 2m165-11 8-3m-12 15 7 2" />
+        <g class="focus-glints" fill="#d4a373">
+          <path d="m45 88 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm155 9 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
         </g>
       </svg>
+      <span id="bandana-status" class="bandana-status" aria-live="polite">Bandana: off duty</span>
     </section>
 
     <section class="progress-card" aria-labelledby="progress-heading">
       <div class="progress-heading-row">
         <div>
-          <p class="eyebrow">YOUR DAILY CHECK-IN</p>
-          <h2 id="progress-heading">Today’s progress</h2>
+          <p class="eyebrow">YOUR BOUNTY GROWS WITH EVERY WIN</p>
+          <h2 id="progress-heading">Path to World’s Greatest Student</h2>
         </div>
-        <span id="progress-percent" class="progress-percent">0%</span>
+        <div class="bounty-display"><span id="bounty-value">0</span><small>Berries</small></div>
       </div>
-      <div class="progress-track" role="progressbar" aria-label="Today's tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="rank-line">
+        <span id="rank-name" class="rank-name">East Blue Rookie</span>
+        <span id="rank-next" class="rank-next">Next: Pirate Hunter</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="progress-fill" class="progress-fill"></div>
       </div>
-      <p id="progress-caption" class="progress-caption">No tasks planned for today yet. Add a task or set today as its due date.</p>
+      <p id="progress-caption" class="progress-caption">Complete tasks to earn bounty and climb the ranks.</p>
+      <div class="rank-path" aria-label="Study ranks">
+        <span class="rank-step is-current" data-rank-step="0">East Blue Rookie</span>
+        <span class="rank-step" data-rank-step="1">Pirate Hunter</span>
+        <span class="rank-step" data-rank-step="2">Santoryu Master</span>
+        <span class="rank-step" data-rank-step="3">King of Hell</span>
+      </div>
       <div class="stat-pills" aria-label="Task statistics">
         <span class="stat-pill stat-total"><span aria-hidden="true">▤</span> Total <strong id="stat-total">0</strong></span>
         <span class="stat-pill stat-completed"><span aria-hidden="true">✓</span> Completed <strong id="stat-completed">0</strong></span>
-        <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High priority <strong id="stat-high">0</strong></span>
+        <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High Priority <strong id="stat-high">0</strong></span>
       </div>
     </section>
 
@@ -87,16 +105,16 @@
       <section class="task-panel" aria-label="Study tasks">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">ONE THING AT A TIME</p>
-            <h2>My tasks</h2>
+            <p class="eyebrow">THREE SWORDS, ONE GOAL</p>
+            <h2>My training list</h2>
           </div>
-          <span class="heading-sparkle" aria-hidden="true">✧</span>
+          <span class="heading-sparkle" aria-hidden="true">✦</span>
         </div>
 
         <form id="task-form">
           <label for="new-task">Add a task</label>
           <div class="input-row">
-            <input id="new-task" name="task" type="text" placeholder="What would you like to work on?" autocomplete="off" required>
+            <input id="new-task" name="task" type="text" placeholder="What will you train on today?" autocomplete="off" required>
             <select id="task-category" name="category" aria-label="Task category">
               <option value="study" selected>Study</option>
               <option value="assignment">Assignment</option>
@@ -130,9 +148,9 @@
         </div>
 
         <ul id="task-list" aria-label="Tasks"></ul>
-        <p id="empty-message" class="empty-message">Your list is a fresh page. Add a task to begin!</p>
+        <p id="empty-message" class="empty-message">Your dojo is ready. Add a task to begin training!</p>
         <footer class="task-footer">
-          <p id="items-left">0 items left</p>
+          <p id="items-left">0 tasks left</p>
           <button id="clear-completed" class="clear-completed-button" type="button">Clear Completed</button>
         </footer>
       </section>
@@ -140,19 +158,19 @@
       <aside class="timer-card" aria-labelledby="timer-heading">
         <div class="timer-card-top">
           <span class="timer-icon" aria-hidden="true">◷</span>
-          <span class="timer-tag">FOCUS TIME</span>
+          <span class="timer-tag">FOCUS TRAINING</span>
         </div>
-        <p class="eyebrow">A LITTLE FOCUS GOES A LONG WAY</p>
+        <p class="eyebrow">ONE ROUND. FULL FOCUS.</p>
         <h2 id="timer-heading">Study sprint</h2>
-        <p class="timer-intro">One calm, focused session.</p>
+        <p class="timer-intro">A 25-minute training round.</p>
         <div id="timer-display" class="timer-display" role="timer" aria-live="off">25:00</div>
-        <p id="timer-status" class="timer-status" aria-live="polite">Ready for a 25-minute focus session?</p>
+        <p id="timer-status" class="timer-status" aria-live="polite">Ready? Tie the bandana and begin.</p>
         <div class="timer-controls">
           <button id="timer-start" class="timer-start" type="button">Start</button>
           <button id="timer-pause" class="timer-secondary" type="button" disabled>Pause</button>
           <button id="timer-reset" class="timer-secondary" type="button">Reset</button>
         </div>
-        <div class="timer-tip"><span aria-hidden="true">☕</span><p>When the timer ends, give yourself a small break.</p></div>
+        <div class="timer-tip"><span aria-hidden="true">☕</span><p>Train with focus, then take a well-earned break.</p></div>
       </aside>
     </div>
   </main>
