@@ -1,6 +1,8 @@
 const STORAGE_KEY = "todo-list-tasks";
 const THEME_STORAGE_KEY = "todo-list-theme";
 const RANK_STORAGE_KEY = "todo-list-training-wins";
+const STUDY_STATS_KEY = "todo-list-study-stats";
+const SCRATCHPAD_KEY = "todo-list-scratchpad";
 const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
@@ -10,6 +12,7 @@ const dueDateInput = document.querySelector("#task-due-date");
 const taskList = document.querySelector("#task-list");
 const emptyMessage = document.querySelector("#empty-message");
 const filterButtons = document.querySelectorAll(".filter-button");
+const subjectFilterButtons = document.querySelectorAll(".subject-filter");
 const itemsLeft = document.querySelector("#items-left");
 const clearCompletedButton = document.querySelector("#clear-completed");
 const searchInput = document.querySelector("#task-search");
@@ -20,15 +23,23 @@ const mascotStage = document.querySelector("#mascot-stage");
 const mascotFallback = document.querySelector("#mascot-fallback");
 const mascotMessage = document.querySelector("#mascot-message");
 const motivateButton = document.querySelector("#motivate-button");
+const scratchpad = document.querySelector("#study-scratchpad");
+const scratchpadStatus = document.querySelector("#scratchpad-status");
+const ambienceButtons = document.querySelectorAll(".ambience-button");
+const ambienceStatus = document.querySelector("#ambience-status");
+const sidebarToggle = document.querySelector("#sidebar-toggle");
+const sidebarBackdrop = document.querySelector("#sidebar-backdrop");
 
 let tasks = loadTasks();
 let currentFilter = "all";
+let currentCategory = "all";
 let currentSort = "newest";
 let mascotResetTimeout;
 let taskCompletionActive = false;
 let taskCompletionTimeout;
 let avatarRequestId = 0;
 let trainingWins = loadTrainingWins();
+let studyStats = loadStudyStats();
 
 const studyRanks = [
   { name: "East Blue Rookie", threshold: 0 },
@@ -55,6 +66,70 @@ function saveTrainingWins() {
   } catch {
     // Keep rank progress for this session if storage is unavailable.
   }
+}
+
+function loadStudyStats() {
+  const today = localDateString();
+  const emptyStats = { streakDays: 0, lastStudyDate: "", sessionDate: today, sessionsToday: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STUDY_STATS_KEY) || "null");
+    if (!saved || typeof saved !== "object") return emptyStats;
+    return {
+      streakDays: Math.max(0, Number.parseInt(saved.streakDays, 10) || 0),
+      lastStudyDate: typeof saved.lastStudyDate === "string" ? saved.lastStudyDate : "",
+      sessionDate: today,
+      sessionsToday: saved.sessionDate === today ? Math.max(0, Number.parseInt(saved.sessionsToday, 10) || 0) : 0,
+    };
+  } catch {
+    return emptyStats;
+  }
+}
+
+function saveStudyStats() {
+  try {
+    localStorage.setItem(STUDY_STATS_KEY, JSON.stringify(studyStats));
+  } catch {
+    // Keep study stats for this session if storage is unavailable.
+  }
+}
+
+function renderStudyStats() {
+  const today = localDateString();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const activeStreak = studyStats.lastStudyDate === today || studyStats.lastStudyDate === localDateString(yesterday)
+    ? studyStats.streakDays
+    : 0;
+  document.querySelector("#study-streak").textContent = String(activeStreak);
+  document.querySelector("#sessions-today").textContent = String(studyStats.sessionDate === today ? studyStats.sessionsToday : 0);
+}
+
+function recordPomodoroSession() {
+  const today = localDateString();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (studyStats.sessionDate !== today) {
+    studyStats.sessionDate = today;
+    studyStats.sessionsToday = 0;
+  }
+  studyStats.sessionsToday += 1;
+  if (studyStats.lastStudyDate !== today) {
+    studyStats.streakDays = studyStats.lastStudyDate === localDateString(yesterday)
+      ? studyStats.streakDays + 1
+      : 1;
+    studyStats.lastStudyDate = today;
+  }
+  saveStudyStats();
+  renderStudyStats();
+}
+
+function renderSubjectCounts() {
+  const counts = Object.fromEntries(CATEGORIES.map((category) => [category, 0]));
+  tasks.forEach((task) => { counts[task.category] += 1; });
+  document.querySelectorAll("[data-subject-count]").forEach((badge) => {
+    const category = badge.dataset.subjectCount;
+    badge.textContent = String(category === "all" ? tasks.length : counts[category] || 0);
+  });
 }
 
 function loadTasks() {
@@ -99,6 +174,7 @@ function renderTasks() {
     .filter((task) => {
       if (currentFilter === "active" && task.completed) return false;
       if (currentFilter === "completed" && !task.completed) return false;
+      if (currentCategory !== "all" && task.category !== currentCategory) return false;
       return task.text.toLocaleLowerCase().includes(query);
     })
     .map((task, index) => ({ task, index }))
@@ -246,6 +322,7 @@ function renderTasks() {
   itemsLeft.textContent = `${activeCount} ${activeCount === 1 ? "item" : "items"} left`;
   clearCompletedButton.disabled = !tasks.some((task) => task.completed);
   renderRankStats();
+  renderSubjectCounts();
 }
 
 function renderRankStats() {
@@ -297,8 +374,14 @@ form.addEventListener("submit", (event) => {
   priorityInput.value = "medium";
   dueDateInput.value = "";
   currentFilter = "all";
+  currentCategory = "all";
   filterButtons.forEach((button) => {
     const selected = button.dataset.filter === currentFilter;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  subjectFilterButtons.forEach((button) => {
+    const selected = button.dataset.categoryFilter === currentCategory;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
@@ -321,6 +404,145 @@ filterButtons.forEach((button) => {
     });
     renderTasks();
   });
+});
+
+subjectFilterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    currentCategory = button.dataset.categoryFilter;
+    subjectFilterButtons.forEach((subjectButton) => {
+      const selected = subjectButton === button;
+      subjectButton.classList.toggle("is-selected", selected);
+      subjectButton.setAttribute("aria-pressed", String(selected));
+    });
+    if (window.matchMedia("(max-width: 860px)").matches) setSidebarOpen(false);
+    renderTasks();
+  });
+});
+
+try {
+  scratchpad.value = localStorage.getItem(SCRATCHPAD_KEY) || "";
+} catch {
+  scratchpadStatus.textContent = "Notes are only saved for this session";
+}
+scratchpad.addEventListener("input", () => {
+  try {
+    localStorage.setItem(SCRATCHPAD_KEY, scratchpad.value);
+    scratchpadStatus.textContent = "Saved on this device";
+  } catch {
+    scratchpadStatus.textContent = "Could not save notes";
+  }
+});
+
+function setSidebarOpen(isOpen) {
+  document.body.classList.toggle("sidebar-open", isOpen);
+  sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+  sidebarToggle.setAttribute("aria-label", isOpen ? "Close study menu" : "Open study menu");
+  sidebarBackdrop.hidden = !isOpen;
+}
+
+sidebarToggle.addEventListener("click", () => {
+  setSidebarOpen(sidebarToggle.getAttribute("aria-expanded") !== "true");
+});
+sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setSidebarOpen(false);
+});
+window.matchMedia("(min-width: 861px)").addEventListener("change", (event) => {
+  if (event.matches) setSidebarOpen(false);
+});
+
+let audioContext = null;
+let ambienceNodes = [];
+
+function stopAmbience() {
+  ambienceNodes.forEach((node) => {
+    try {
+      node.stop?.();
+      node.disconnect();
+    } catch {
+      // A node may already be stopped or disconnected.
+    }
+  });
+  ambienceNodes = [];
+}
+
+async function setAmbience(mode) {
+  stopAmbience();
+  ambienceButtons.forEach((button) => {
+    const selected = button.dataset.ambience === mode;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  if (mode === "mute") {
+    ambienceStatus.textContent = "Sound is off";
+    return;
+  }
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    ambienceButtons.forEach((button) => {
+      const selected = button.dataset.ambience === "mute";
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    ambienceStatus.textContent = "Ambient sound is unavailable in this browser";
+    return;
+  }
+
+  try {
+    audioContext ||= new AudioContextClass();
+    await audioContext.resume();
+    const sampleRate = audioContext.sampleRate;
+    const noiseBuffer = audioContext.createBuffer(1, sampleRate * 2, sampleRate);
+    const channel = noiseBuffer.getChannelData(0);
+    for (let index = 0; index < channel.length; index += 1) channel[index] = Math.random() * 2 - 1;
+
+    const source = audioContext.createBufferSource();
+    source.buffer = noiseBuffer;
+    source.loop = true;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = mode === "rain" ? "highpass" : "lowpass";
+    filter.frequency.value = mode === "rain" ? 650 : 420;
+    if (mode === "rain") filter.Q.value = 0.35;
+    const output = audioContext.createGain();
+    output.gain.value = mode === "rain" ? 0.018 : 0.014;
+    source.connect(filter);
+    if (mode === "rain") {
+      const rainTone = audioContext.createBiquadFilter();
+      rainTone.type = "lowpass";
+      rainTone.frequency.value = 5800;
+      filter.connect(rainTone).connect(output);
+      ambienceNodes.push(rainTone);
+    } else {
+      filter.connect(output);
+    }
+    output.connect(audioContext.destination);
+    source.start();
+    ambienceNodes.push(source, filter, output);
+
+    if (mode === "wind") {
+      const oscillator = audioContext.createOscillator();
+      const modulation = audioContext.createGain();
+      oscillator.frequency.value = 0.12;
+      modulation.gain.value = 0.007;
+      oscillator.connect(modulation).connect(output.gain);
+      oscillator.start();
+      ambienceNodes.push(oscillator, modulation);
+    }
+    ambienceStatus.textContent = mode === "rain" ? "Soft rain is playing" : "Soft wind is playing";
+  } catch {
+    stopAmbience();
+    ambienceButtons.forEach((button) => {
+      const selected = button.dataset.ambience === "mute";
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    ambienceStatus.textContent = "Could not start ambient sound";
+  }
+}
+
+ambienceButtons.forEach((button) => {
+  button.addEventListener("click", () => setAmbience(button.dataset.ambience));
 });
 
 clearCompletedButton.addEventListener("click", () => {
@@ -452,6 +674,7 @@ timerStart.addEventListener("click", () => {
       timerStart.disabled = true;
       timerPause.disabled = true;
       timerStatus.textContent = "Your focus session is complete. You did it! Take a little break.";
+      recordPomodoroSession();
       setSenseiMood("mood-celebrating", "Focus round complete! You trained like a swordsman.");
       updateMascotImage();
     }
@@ -482,6 +705,7 @@ timerReset.addEventListener("click", () => {
 });
 
 updateTimerDisplay();
+renderStudyStats();
 renderTasks();
 if (tasks.length > 0 && tasks.every((task) => task.completed)) {
   setSenseiMood("mood-celebrating", "Nothing happened... except you crushed all your tasks!", 0);

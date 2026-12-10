@@ -9,8 +9,54 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="app-shell">
+    <aside id="study-sidebar" class="study-sidebar" aria-label="Study sidebar">
+      <div class="sidebar-heading">
+        <span class="sidebar-emblem" aria-hidden="true">三</span>
+        <div><p class="eyebrow">THREE-SWORD DOJO</p><h2>Study menu</h2></div>
+      </div>
+
+      <section class="sidebar-section" aria-labelledby="subject-menu-heading">
+        <p class="sidebar-label" id="subject-menu-heading">QUESTS BY SUBJECT</p>
+        <nav class="subject-menu" aria-label="Filter by subject">
+          <button class="subject-filter is-selected" type="button" data-category-filter="all" aria-pressed="true"><span>All Quests</span><span class="subject-count" data-subject-count="all">0</span></button>
+          <button class="subject-filter" type="button" data-category-filter="study" aria-pressed="false"><span>Study</span><span class="subject-count" data-subject-count="study">0</span></button>
+          <button class="subject-filter" type="button" data-category-filter="assignment" aria-pressed="false"><span>Assignment</span><span class="subject-count" data-subject-count="assignment">0</span></button>
+          <button class="subject-filter" type="button" data-category-filter="exam-prep" aria-pressed="false"><span>Exam Prep</span><span class="subject-count" data-subject-count="exam-prep">0</span></button>
+          <button class="subject-filter" type="button" data-category-filter="personal" aria-pressed="false"><span>Personal</span><span class="subject-count" data-subject-count="personal">0</span></button>
+        </nav>
+      </section>
+
+      <section class="sidebar-section sidebar-stats" aria-labelledby="training-stats-heading">
+        <p class="sidebar-label" id="training-stats-heading">TRAINING LOG</p>
+        <div class="sidebar-stat"><span><span aria-hidden="true">🔥</span> Study streak</span><strong><span id="study-streak">0</span> days</strong></div>
+        <div class="sidebar-stat"><span><span aria-hidden="true">◷</span> Focus sessions today</span><strong id="sessions-today">0</strong></div>
+      </section>
+
+      <section class="sidebar-section scratchpad-section" aria-labelledby="scratchpad-heading">
+        <label class="sidebar-label" id="scratchpad-heading" for="study-scratchpad">DOJO SCRATCHPAD</label>
+        <textarea id="study-scratchpad" rows="5" maxlength="1200" placeholder="Quick notes, reminders, ideas…"></textarea>
+        <p id="scratchpad-status" class="scratchpad-status" aria-live="polite">Saved on this device</p>
+      </section>
+
+      <section class="sidebar-section ambience-section" aria-labelledby="ambience-heading">
+        <p class="sidebar-label" id="ambience-heading">DOJO AMBIENCE</p>
+        <div class="ambience-controls" role="group" aria-label="Ambient sound">
+          <button type="button" class="ambience-button" data-ambience="rain" aria-pressed="false">Rain</button>
+          <button type="button" class="ambience-button" data-ambience="wind" aria-pressed="false">Wind</button>
+          <button type="button" class="ambience-button is-selected" data-ambience="mute" aria-pressed="true">Mute</button>
+        </div>
+        <p id="ambience-status" class="ambience-status" aria-live="polite">Sound is off</p>
+      </section>
+    </aside>
+
+    <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Close study menu" hidden></button>
+
   <main class="dashboard">
     <header class="page-header">
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open study menu" aria-controls="study-sidebar" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
       <div class="brand-lockup">
         <span class="brand-mark" aria-hidden="true">三</span>
         <div>
@@ -158,5 +204,6 @@
       </aside>
     </div>
   </main>
+  </div>
 </body>
 </html>
