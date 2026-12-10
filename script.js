@@ -16,6 +16,7 @@ const searchInput = document.querySelector("#task-search");
 const sortSelect = document.querySelector("#task-sort");
 const themeToggle = document.querySelector("#theme-toggle");
 const mascot = document.querySelector("#study-mascot");
+const mascotFrame = document.querySelector("#mascot-frame");
 const mascotMessage = document.querySelector("#mascot-message");
 const bandanaStatus = document.querySelector("#bandana-status");
 const motivateButton = document.querySelector("#motivate-button");
@@ -367,6 +368,8 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
   window.clearTimeout(mascotResetTimeout);
   mascot.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
   mascot.classList.add(mood);
+  mascotFrame.classList.remove("mood-ready", "mood-focused", "mood-cheering", "mood-celebrating");
+  mascotFrame.classList.add(mood);
   mascotMessage.textContent = message;
   if (resetAfter > 0) {
     mascotResetTimeout = window.setTimeout(() => {
@@ -382,11 +385,11 @@ function setSenseiMood(mood, message, resetAfter = 5000) {
 
 function tieBandanaForTask() {
   window.clearTimeout(bandanaTimeout);
-  mascot.classList.add("bandana-on");
+  mascotFrame.classList.add("bandana-on");
   bandanaStatus.textContent = "Bandana tied · high-priority focus";
   if (!focusBandanaActive) {
     bandanaTimeout = window.setTimeout(() => {
-      mascot.classList.remove("bandana-on");
+      mascotFrame.classList.remove("bandana-on");
       bandanaStatus.textContent = "Bandana: off duty";
     }, 6000);
   }
@@ -394,7 +397,7 @@ function tieBandanaForTask() {
 
 function releaseBandana() {
   window.clearTimeout(bandanaTimeout);
-  mascot.classList.remove("bandana-on");
+  mascotFrame.classList.remove("bandana-on");
   bandanaStatus.textContent = "Bandana: off duty";
 }
 
