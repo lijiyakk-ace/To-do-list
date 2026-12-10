@@ -15,7 +15,13 @@
       <label for="new-task">Add a task</label>
       <div class="input-row">
         <input id="new-task" name="task" type="text" placeholder="What needs to get done?" autocomplete="off" required>
-      <button type="submit">Add</button>
+        <select id="task-priority" name="priority" aria-label="Task priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <input id="task-due-date" name="dueDate" type="date" aria-label="Due date">
+        <button type="submit">Add</button>
       </div>
     </form>
 
@@ -27,7 +33,10 @@
 
     <ul id="task-list" aria-label="Tasks"></ul>
     <p id="empty-message" class="empty-message">No tasks yet. Add one above to get started.</p>
+    <footer class="task-footer">
+      <p id="items-left" aria-live="polite">0 items left</p>
+      <button id="clear-completed" class="clear-completed-button" type="button">Clear Completed</button>
+    </footer>
   </main>
 </body>
 </html>
-
