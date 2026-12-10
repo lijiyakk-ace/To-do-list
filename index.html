@@ -3,53 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>To Do List</title>
+  <meta name="theme-color" content="#f2f5fb">
+  <title>Student Study Dashboard</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main>
+  <main class="dashboard">
     <header class="page-header">
-      <h1>To Do List</h1>
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <p class="eyebrow">YOUR LITTLE STUDY SPACE</p>
+          <h1>Study dashboard</h1>
+        </div>
+      </div>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
     </header>
 
-    <form id="task-form">
-      <label for="new-task">Add a task</label>
-      <div class="input-row">
-        <input id="new-task" name="task" type="text" placeholder="What needs to get done?" autocomplete="off" required>
-        <select id="task-priority" name="priority" aria-label="Task priority">
-          <option value="low">Low</option>
-          <option value="medium" selected>Medium</option>
-          <option value="high">High</option>
-        </select>
-        <input id="task-due-date" name="dueDate" type="date" aria-label="Due date">
-        <button type="submit">Add</button>
+    <section class="welcome-banner" aria-label="Study buddy">
+      <div class="welcome-copy">
+        <p class="eyebrow">A FRESH PAGE, A FRESH START</p>
+        <h2>You’ve got this.</h2>
+        <p class="welcome-subtitle">Small steps make big study days.</p>
+        <div class="mascot-message" id="mascot-message" role="status" aria-live="polite">Ready when you are! Pick one thing and let’s begin.</div>
+        <button id="motivate-button" class="motivate-button" type="button"><span aria-hidden="true">✧</span> Motivate Me</button>
       </div>
-    </form>
+      <svg id="study-mascot" class="study-mascot mood-happy" viewBox="0 0 220 190" role="img" aria-labelledby="mascot-title mascot-desc">
+        <title id="mascot-title">Your study buddy</title>
+        <desc id="mascot-desc">A cheerful little owl wearing a graduation cap and holding a book.</desc>
+        <ellipse cx="111" cy="172" rx="77" ry="11" fill="#d8d9f4" opacity=".58" />
+        <path d="M50 86 42 39c-1-7 7-11 12-6l29 25m79 28 10-47c2-7-6-12-11-7l-31 27" fill="#8b8ce0" stroke="#6c70c1" stroke-width="4" stroke-linejoin="round" />
+        <path class="mascot-body" d="M45 113c0-38 27-68 65-68s65 30 65 68v23c0 18-15 31-34 31H79c-19 0-34-13-34-31z" fill="#a8a4ee" stroke="#7777c8" stroke-width="4" />
+        <ellipse cx="110" cy="111" rx="48" ry="43" fill="#f8f3ff" />
+        <g class="eyes-open" fill="#34354c">
+          <ellipse cx="91" cy="103" rx="6" ry="9" />
+          <ellipse cx="129" cy="103" rx="6" ry="9" />
+          <circle cx="93" cy="100" r="2" fill="#fff" />
+          <circle cx="131" cy="100" r="2" fill="#fff" />
+        </g>
+        <g class="eyes-happy" fill="none" stroke="#34354c" stroke-width="4" stroke-linecap="round">
+          <path d="M83 104q8-10 16 0m22 0q8-10 16 0" />
+        </g>
+        <path d="m105 114 6 7 6-7-6-5z" fill="#f0a95e" />
+        <path class="mascot-mouth" d="M101 128q10 9 20 0" fill="none" stroke="#59577e" stroke-width="3" stroke-linecap="round" />
+        <ellipse class="mouth-open" cx="111" cy="130" rx="7" ry="9" fill="#59577e" />
+        <path d="m87 150-8 12m53-12 8 12" stroke="#f0a95e" stroke-width="6" stroke-linecap="round" />
+        <path d="M76 151q35-15 70 0v16H76z" fill="#fcfcff" stroke="#c9c9e8" stroke-width="3" />
+        <path d="M111 150v17" stroke="#c9c9e8" stroke-width="2" />
+        <path d="m73 51 3-29q1-7 7-4l27 12 28-12q7-3 8 5l2 28" fill="#6669b8" stroke="#55599f" stroke-width="4" stroke-linejoin="round" />
+        <path d="M105 30h42" stroke="#f4c978" stroke-width="5" stroke-linecap="round" />
+        <circle cx="151" cy="31" r="5" fill="#f4c978" />
+        <g class="celebration-sparkles" fill="#f4bd61">
+          <path d="m33 78 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm155 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+          <path d="m42 127 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e78d9a" />
+        </g>
+        <g class="cheer-lines" fill="none" stroke="#edaa62" stroke-width="4" stroke-linecap="round">
+          <path d="m27 109-8-3m12 15-7 2m165-11 8-3m-12 15 7 2" />
+        </g>
+      </svg>
+    </section>
 
-    <div class="list-toolbar">
-      <nav class="filters" aria-label="Filter tasks">
-        <button type="button" class="filter-button is-selected" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-button" data-filter="active" aria-pressed="false">Active</button>
-        <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">Completed</button>
-      </nav>
-      <div class="view-controls">
-        <input id="task-search" class="search-input" type="search" placeholder="Search tasks" aria-label="Search tasks">
-        <select id="task-sort" class="sort-select" aria-label="Sort tasks">
-          <option value="newest">Newest</option>
-          <option value="due-date">Due Date</option>
-          <option value="priority">Priority</option>
-        </select>
+    <section class="progress-card" aria-labelledby="progress-heading">
+      <div class="progress-heading-row">
+        <div>
+          <p class="eyebrow">YOUR DAILY CHECK-IN</p>
+          <h2 id="progress-heading">Today’s progress</h2>
+        </div>
+        <span id="progress-percent" class="progress-percent">0%</span>
       </div>
+      <div class="progress-track" role="progressbar" aria-label="Today's tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="progress-caption" class="progress-caption">No tasks planned for today yet. Add a task or set today as its due date.</p>
+      <div class="stat-pills" aria-label="Task statistics">
+        <span class="stat-pill stat-total"><span aria-hidden="true">▤</span> Total <strong id="stat-total">0</strong></span>
+        <span class="stat-pill stat-completed"><span aria-hidden="true">✓</span> Completed <strong id="stat-completed">0</strong></span>
+        <span class="stat-pill stat-high"><span aria-hidden="true">✦</span> High priority <strong id="stat-high">0</strong></span>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="task-panel" aria-label="Study tasks">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ONE THING AT A TIME</p>
+            <h2>My tasks</h2>
+          </div>
+          <span class="heading-sparkle" aria-hidden="true">✧</span>
+        </div>
+
+        <form id="task-form">
+          <label for="new-task">Add a task</label>
+          <div class="input-row">
+            <input id="new-task" name="task" type="text" placeholder="What would you like to work on?" autocomplete="off" required>
+            <select id="task-category" name="category" aria-label="Task category">
+              <option value="study" selected>Study</option>
+              <option value="assignment">Assignment</option>
+              <option value="exam-prep">Exam Prep</option>
+              <option value="personal">Personal</option>
+            </select>
+            <select id="task-priority" name="priority" aria-label="Task priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+            <input id="task-due-date" name="dueDate" type="date" aria-label="Due date">
+            <button type="submit" class="add-button">Add Task <span aria-hidden="true">＋</span></button>
+          </div>
+        </form>
+
+        <div class="list-toolbar">
+          <nav class="filters" aria-label="Filter tasks">
+            <button type="button" class="filter-button is-selected" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-button" data-filter="active" aria-pressed="false">Active</button>
+            <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">Completed</button>
+          </nav>
+          <div class="view-controls">
+            <input id="task-search" class="search-input" type="search" placeholder="Search tasks" aria-label="Search tasks">
+            <select id="task-sort" class="sort-select" aria-label="Sort tasks">
+              <option value="newest">Newest</option>
+              <option value="due-date">Due Date</option>
+              <option value="priority">Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <ul id="task-list" aria-label="Tasks"></ul>
+        <p id="empty-message" class="empty-message">Your list is a fresh page. Add a task to begin!</p>
+        <footer class="task-footer">
+          <p id="items-left">0 items left</p>
+          <button id="clear-completed" class="clear-completed-button" type="button">Clear Completed</button>
+        </footer>
+      </section>
+
+      <aside class="timer-card" aria-labelledby="timer-heading">
+        <div class="timer-card-top">
+          <span class="timer-icon" aria-hidden="true">◷</span>
+          <span class="timer-tag">FOCUS TIME</span>
+        </div>
+        <p class="eyebrow">A LITTLE FOCUS GOES A LONG WAY</p>
+        <h2 id="timer-heading">Study sprint</h2>
+        <p class="timer-intro">One calm, focused session.</p>
+        <div id="timer-display" class="timer-display" role="timer" aria-live="off">25:00</div>
+        <p id="timer-status" class="timer-status" aria-live="polite">Ready for a 25-minute focus session?</p>
+        <div class="timer-controls">
+          <button id="timer-start" class="timer-start" type="button">Start</button>
+          <button id="timer-pause" class="timer-secondary" type="button" disabled>Pause</button>
+          <button id="timer-reset" class="timer-secondary" type="button">Reset</button>
+        </div>
+        <div class="timer-tip"><span aria-hidden="true">☕</span><p>When the timer ends, give yourself a small break.</p></div>
+      </aside>
     </div>
-
-    <ul id="task-list" aria-label="Tasks"></ul>
-    <p id="empty-message" class="empty-message">No tasks yet. Add one above to get started.</p>
-    <footer class="task-footer">
-      <p id="items-left" aria-live="polite">0 items left</p>
-      <button id="clear-completed" class="clear-completed-button" type="button">Clear Completed</button>
-    </footer>
   </main>
 </body>
 </html>

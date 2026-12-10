@@ -1,6 +1,9 @@
 const STORAGE_KEY = "todo-list-tasks";
+const THEME_STORAGE_KEY = "todo-list-theme";
+const CATEGORIES = ["study", "assignment", "exam-prep", "personal"];
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#new-task");
+const categoryInput = document.querySelector("#task-category");
 const priorityInput = document.querySelector("#task-priority");
 const dueDateInput = document.querySelector("#task-due-date");
 const taskList = document.querySelector("#task-list");
@@ -11,26 +14,36 @@ const clearCompletedButton = document.querySelector("#clear-completed");
 const searchInput = document.querySelector("#task-search");
 const sortSelect = document.querySelector("#task-sort");
 const themeToggle = document.querySelector("#theme-toggle");
-const THEME_STORAGE_KEY = "todo-list-theme";
+const mascot = document.querySelector("#study-mascot");
+const mascotMessage = document.querySelector("#mascot-message");
+const motivateButton = document.querySelector("#motivate-button");
 
 let tasks = loadTasks();
 let currentFilter = "all";
 let currentSort = "newest";
+let mascotResetTimeout;
 
 function loadTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     return Array.isArray(saved)
-      ? saved.filter((task) => task && typeof task.text === "string").map((task) => ({
-          id: String(task.id ?? `${Date.now()}-${Math.random()}`),
-          text: task.text,
-          completed: Boolean(task.completed),
-          priority: ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium",
-          dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
-          createdAt: Number.isFinite(Number(task.createdAt))
-            ? Number(task.createdAt)
-            : (Number.parseInt(String(task.id), 10) || 0),
-        }))
+      ? saved.filter((task) => task && typeof task.text === "string").map((task) => {
+          const id = String(task.id ?? `${Date.now()}-${Math.random()}`);
+          return {
+            id,
+            text: task.text,
+            completed: Boolean(task.completed),
+            priority: ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium",
+            dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
+            category: CATEGORIES.includes(task.category) ? task.category : "study",
+            createdAt: Number.isFinite(Number(task.createdAt))
+              ? Number(task.createdAt)
+              : (Number.parseInt(id, 10) || 0),
+            completedAt: task.completedAt !== null && task.completedAt !== undefined && Number.isFinite(Number(task.completedAt))
+              ? Number(task.completedAt)
+              : null,
+          };
+        })
       : [];
   } catch {
     return [];
@@ -39,6 +52,10 @@ function loadTasks() {
 
 function saveTasks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function localDateString(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function renderTasks() {
@@ -68,9 +85,8 @@ function renderTasks() {
 
   for (const task of visibleTasks) {
     const item = document.createElement("li");
-    const today = new Date();
-    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    const isOverdue = !task.completed && task.dueDate && task.dueDate < todayString;
+    const today = localDateString();
+    const isOverdue = !task.completed && task.dueDate && task.dueDate < today;
     item.className = `task-item${task.completed ? " is-completed" : ""}${isOverdue ? " is-overdue" : ""}`;
 
     const checkbox = document.createElement("input");
@@ -80,8 +96,17 @@ function renderTasks() {
     checkbox.setAttribute("aria-label", `Mark ${task.text} as ${task.completed ? "active" : "completed"}`);
     checkbox.addEventListener("change", () => {
       task.completed = checkbox.checked;
+      task.completedAt = task.completed ? Date.now() : null;
       saveTasks();
       renderTasks();
+      if (task.completed) {
+        const allDone = tasks.length > 0 && tasks.every((savedTask) => savedTask.completed);
+        setMascotMood(allDone ? "celebrating" : "cheering", allDone
+          ? "Look at you go! Every task is done. You deserve a happy little break!"
+          : "One task down! Take a breath and celebrate that progress.");
+      } else {
+        setMascotMood("happy", "No rush. Every small step still counts.");
+      }
     });
 
     const text = document.createElement("span");
@@ -115,23 +140,19 @@ function renderTasks() {
       editor.addEventListener("blur", () => finishEditing(true));
     });
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
-    deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
-    deleteButton.addEventListener("click", () => {
-      tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
-      saveTasks();
-      renderTasks();
-    });
-
     const details = document.createElement("div");
     details.className = "task-details";
     details.append(text);
 
     const metadata = document.createElement("div");
     metadata.className = "task-metadata";
+    const category = document.createElement("span");
+    category.className = `category-badge category-${task.category}`;
+    category.textContent = task.category === "exam-prep"
+      ? "Exam Prep"
+      : task.category.charAt(0).toUpperCase() + task.category.slice(1);
+    metadata.append(category);
+
     const priority = document.createElement("span");
     priority.className = `priority-badge priority-${task.priority}`;
     priority.textContent = `${task.priority[0].toUpperCase()}${task.priority.slice(1)}`;
@@ -147,20 +168,50 @@ function renderTasks() {
       });
       metadata.append(dueDate);
     }
-
     details.append(metadata);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
+    deleteButton.addEventListener("click", () => {
+      tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
+      saveTasks();
+      renderTasks();
+    });
+
     item.append(checkbox, details, deleteButton);
     taskList.append(item);
   }
 
   emptyMessage.hidden = visibleTasks.length > 0;
   emptyMessage.textContent = tasks.length === 0
-    ? "No tasks yet. Add one above to get started."
+    ? "Your list is a fresh page. Add a task to begin!"
     : "No tasks match this search or filter.";
 
   const activeCount = tasks.filter((task) => !task.completed).length;
   itemsLeft.textContent = `${activeCount} ${activeCount === 1 ? "item" : "items"} left`;
   clearCompletedButton.disabled = !tasks.some((task) => task.completed);
+  renderStats();
+}
+
+function renderStats() {
+  const today = localDateString();
+  const todaysTasks = tasks.filter((task) => task.dueDate === today || localDateString(new Date(task.createdAt)) === today);
+  const completedToday = todaysTasks.filter((task) => task.completed).length;
+  const progress = todaysTasks.length ? Math.round((completedToday / todaysTasks.length) * 100) : 0;
+  const progressTrack = document.querySelector(".progress-track");
+
+  document.querySelector("#progress-percent").textContent = `${progress}%`;
+  document.querySelector("#progress-fill").style.width = `${progress}%`;
+  progressTrack.setAttribute("aria-valuenow", String(progress));
+  document.querySelector("#progress-caption").textContent = todaysTasks.length
+    ? `${completedToday} of ${todaysTasks.length} task${todaysTasks.length === 1 ? "" : "s"} for today completed.`
+    : "No tasks planned for today yet. Add a task or set today as its due date.";
+  document.querySelector("#stat-total").textContent = String(tasks.length);
+  document.querySelector("#stat-completed").textContent = String(tasks.filter((task) => task.completed).length);
+  document.querySelector("#stat-high").textContent = String(tasks.filter((task) => task.priority === "high").length);
 }
 
 form.addEventListener("submit", (event) => {
@@ -173,10 +224,13 @@ form.addEventListener("submit", (event) => {
     completed: false,
     priority: priorityInput.value,
     dueDate: dueDateInput.value,
+    category: categoryInput.value,
     createdAt: Date.now(),
+    completedAt: null,
   });
   saveTasks();
   input.value = "";
+  categoryInput.value = "study";
   priorityInput.value = "medium";
   dueDateInput.value = "";
   currentFilter = "all";
@@ -186,6 +240,7 @@ form.addEventListener("submit", (event) => {
     button.setAttribute("aria-pressed", String(selected));
   });
   renderTasks();
+  setMascotMood("happy", "Nice! Your task is on the list. You’re already making progress.");
   input.focus();
 });
 
@@ -238,4 +293,90 @@ themeToggle.addEventListener("click", () => {
   }
 });
 
+const studyQuotes = [
+  "You don’t have to be perfect. Just begin.",
+  "A little progress each day adds up to big results.",
+  "Focus on the next small step. You can do that.",
+  "Your future self is already proud of you for showing up.",
+  "Take it one page, one problem, one breath at a time.",
+];
+let quoteIndex = -1;
+motivateButton.addEventListener("click", () => {
+  quoteIndex = (quoteIndex + 1) % studyQuotes.length;
+  setMascotMood("cheering", studyQuotes[quoteIndex], 0);
+});
+
+function setMascotMood(mood, message, resetAfter = 5000) {
+  window.clearTimeout(mascotResetTimeout);
+  mascot.classList.remove("mood-happy", "mood-cheering", "mood-celebrating");
+  mascot.classList.add(`mood-${mood}`);
+  mascotMessage.textContent = message;
+  if (resetAfter > 0) {
+    mascotResetTimeout = window.setTimeout(() => {
+      const allDone = tasks.length > 0 && tasks.every((task) => task.completed);
+      if (allDone) {
+        setMascotMood("celebrating", "All done! Take a moment to feel proud.", 0);
+      } else {
+        setMascotMood("happy", "Ready when you are! Pick one thing and let’s begin.", 0);
+      }
+    }, resetAfter);
+  }
+}
+
+let timerRemaining = 25 * 60;
+let timerInterval = null;
+const timerDisplay = document.querySelector("#timer-display");
+const timerStatus = document.querySelector("#timer-status");
+const timerStart = document.querySelector("#timer-start");
+const timerPause = document.querySelector("#timer-pause");
+const timerReset = document.querySelector("#timer-reset");
+
+function updateTimerDisplay() {
+  const minutes = Math.floor(timerRemaining / 60);
+  const seconds = timerRemaining % 60;
+  timerDisplay.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+timerStart.addEventListener("click", () => {
+  if (timerInterval || timerRemaining === 0) return;
+  timerStatus.textContent = "You’re in focus mode. One step at a time.";
+  timerStart.disabled = true;
+  timerPause.disabled = false;
+  timerInterval = window.setInterval(() => {
+    timerRemaining -= 1;
+    updateTimerDisplay();
+    if (timerRemaining <= 0) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+      timerStart.disabled = true;
+      timerPause.disabled = true;
+      timerStatus.textContent = "Your focus session is complete. You did it! Take a little break.";
+      setMascotMood("celebrating", "Focus session complete! I’m so proud of you.");
+    }
+  }, 1000);
+});
+
+timerPause.addEventListener("click", () => {
+  if (!timerInterval) return;
+  window.clearInterval(timerInterval);
+  timerInterval = null;
+  timerStart.disabled = false;
+  timerPause.disabled = true;
+  timerStatus.textContent = "Paused. Your focus session will be here when you’re ready.";
+});
+
+timerReset.addEventListener("click", () => {
+  window.clearInterval(timerInterval);
+  timerInterval = null;
+  timerRemaining = 25 * 60;
+  updateTimerDisplay();
+  timerStart.disabled = false;
+  timerPause.disabled = true;
+  timerStatus.textContent = "Ready for a 25-minute focus session?";
+});
+
+updateTimerDisplay();
 renderTasks();
+if (tasks.length > 0 && tasks.every((task) => task.completed)) {
+  setMascotMood("celebrating", "All done! Take a moment to feel proud.", 0);
+}
